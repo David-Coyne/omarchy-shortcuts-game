@@ -1,0 +1,2467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Omarchy Shortcuts Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      :root {
+        --bg: #f2f0e9;
+        --bg-2: #e9e6dc;
+        --surface: #fffdf8;
+        --surface-2: #f6f3ea;
+        --ink: #1c211d;
+        --ink-soft: #4c554e;
+        --ink-faint: #77817a;
+        --line: #d8d3c4;
+        --accent: #0b6e5d;
+        --accent-strong: #084c41;
+        --accent-soft: #dcefe9;
+        --amber: #b45309;
+        --amber-soft: #fbeed3;
+        --good: #157347;
+        --good-soft: #dcf0e3;
+        --bad: #b3352b;
+        --bad-soft: #f9e0dc;
+        --key-bg: #fdfcf9;
+        --key-edge: #b9b2a0;
+        --key-ink: #1c211d;
+        --gold: #92600a;
+        --gold-soft: #f7ead0;
+        --shadow: 0 10px 28px rgba(28, 33, 29, 0.10);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1310;
+          --bg-2: #141916;
+          --surface: #1a201c;
+          --surface-2: #212923;
+          --ink: #e8ece7;
+          --ink-soft: #b3bcb4;
+          --ink-faint: #7e8a80;
+          --line: #323c35;
+          --accent: #2dd4a8;
+          --accent-strong: #5eead4;
+          --accent-soft: #14332b;
+          --amber: #f5b04c;
+          --amber-soft: #3a2c12;
+          --good: #4ade80;
+          --good-soft: #14301f;
+          --bad: #f08a80;
+          --bad-soft: #3d1d19;
+          --key-bg: #262e28;
+          --key-edge: #4a574d;
+          --key-ink: #eef2ee;
+          --gold: #f0c169;
+          --gold-soft: #38300f;
+          --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 18px 16px 48px; }
+
+      /* ---------- Stats bar ---------- */
+      .statsbar {
+        display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 16px; box-shadow: var(--shadow);
+      }
+      .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .lvl-badge {
+        flex: none; width: 52px; height: 52px; border-radius: 12px;
+        background: var(--accent); color: #fff;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05;
+      }
+      @media (prefers-color-scheme: dark) { .lvl-badge { color: #06231c; } }
+      .lvl-badge .n { font-family: "IBM Plex Mono", monospace; font-size: 20px; font-weight: 700; }
+      .lvl-badge .t { font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+      .who .rank { font-weight: 800; font-size: 17px; }
+      .who .xp-line { font-size: 13px; color: var(--ink-soft); }
+      .xp-track { height: 8px; background: var(--bg-2); border-radius: 99px; margin-top: 6px; overflow: hidden; max-width: 340px; }
+      .xp-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.5s ease; width: 0%; }
+      .counters { display: flex; gap: 8px; }
+      .counter { text-align: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; min-width: 74px; }
+      .counter .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 5px; }
+      .counter .l { font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-faint); }
+      .counter.streak.hot { border-color: var(--amber); background: var(--amber-soft); }
+      .counter.streak.hot .v { color: var(--amber); }
+      .flame { width: 16px; height: 16px; flex: none; }
+
+      .intro { margin: 14px 2px 0; color: var(--ink-soft); font-size: 14.5px; }
+      .intro strong { color: var(--ink); }
+
+      /* ---------- Tabs ---------- */
+      .tabs { display: flex; gap: 8px; margin: 18px 0 14px; flex-wrap: wrap; }
+      .tab {
+        font: inherit; font-weight: 700; font-size: 15px; padding: 10px 18px;
+        border-radius: 99px; border: 1.5px solid var(--line);
+        background: var(--surface); color: var(--ink-soft); cursor: pointer;
+      }
+      .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .tab:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+      /* ---------- Level picker ---------- */
+      .levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+      .level-btn {
+        font: inherit; border: 1.5px solid var(--line); background: var(--surface);
+        border-radius: 12px; padding: 10px 6px 9px; cursor: pointer; text-align: center; color: var(--ink);
+      }
+      .level-btn .lv { font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-faint); text-transform: uppercase; }
+      .level-btn .nm { display: block; font-weight: 700; font-size: 14.5px; margin-top: 2px; }
+      .level-btn .st { display: block; font-size: 11.5px; color: var(--ink-faint); margin-top: 2px; }
+      .level-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .level-btn[aria-pressed="true"] .lv { color: var(--accent); }
+      .level-btn.locked { opacity: 0.55; cursor: not-allowed; }
+      .level-desc { margin-top: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--ink-soft); }
+      .level-desc strong { color: var(--ink); }
+
+      /* ---------- Phase strip ---------- */
+      .phases { display: flex; gap: 6px; margin: 16px 0 10px; flex-wrap: wrap; }
+      .phase-chip {
+        font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+        padding: 5px 12px; border-radius: 99px; border: 1.5px solid var(--line);
+        color: var(--ink-faint); background: var(--surface);
+      }
+      .phase-chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .phase-chip.on { color: var(--accent-strong); } }
+      .phase-chip.done { border-color: var(--good); color: var(--good); }
+
+      .roundbar { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+      .roundbar .qcount { font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+      .round-track { flex: 1; height: 10px; background: var(--bg-2); border-radius: 99px; overflow: hidden; }
+      .round-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width 0.4s ease; }
+      .timer-chip { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 15px; background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); border-radius: 99px; padding: 4px 14px; white-space: nowrap; }
+      .timer-chip.low { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+
+      .task-head { margin: 2px 0 10px; }
+      .task-head .goal { font-size: 22px; font-weight: 800; line-height: 1.3; margin: 0; }
+      .task-head .sub { color: var(--ink-soft); font-size: 14.5px; margin: 4px 0 0; }
+      .q-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 99px; margin-bottom: 10px; }
+
+      .btn {
+        font: inherit; font-weight: 700; font-size: 15px;
+        border-radius: 11px; padding: 11px 20px;
+        border: 1.5px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #06231c; } }
+      .btn.secondary { background: transparent; color: var(--accent); }
+      .btn.ghost { background: transparent; border-color: var(--line); color: var(--ink-soft); }
+      .btn.small { padding: 8px 14px; font-size: 13.5px; min-height: 2.4rem; }
+      .btn:active { transform: translateY(1px); }
+      .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+      .controls-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+      .controls-row .spacer { flex: 1; }
+
+      /* ---------- Simulated desktop ---------- */
+      .sim-shell { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; }
+      .sim {
+        position: relative; border-radius: 10px; overflow: hidden;
+        background: linear-gradient(135deg, #123332 0%, #0d2027 55%, #182034 100%);
+        color: #e8f0ec; min-height: 380px; display: flex; flex-direction: column;
+        font-size: 14px;
+      }
+      .sim.night::after {
+        content: ""; position: absolute; inset: 0; background: rgba(255, 166, 66, 0.16);
+        pointer-events: none; z-index: 5;
+      }
+      .sim .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 40; }
+      .sim .flash.go { animation: flashanim 0.45s ease-out; }
+      @keyframes flashanim { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+      .topbar {
+        display: flex; align-items: center; gap: 10px; padding: 6px 10px;
+        background: rgba(8, 14, 12, 0.72); border-bottom: 1px solid rgba(255,255,255,0.08);
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; z-index: 6; position: relative;
+      }
+      .topbar.hidden-bar { display: none; }
+      .ws-pills { display: flex; gap: 4px; }
+      .ws-pill {
+        min-width: 26px; height: 22px; padding: 0 6px; border-radius: 6px; border: none;
+        background: transparent; color: #9db3a8; font: inherit; font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center; min-height: 0;
+      }
+      .ws-pill.haswin { color: #e8f0ec; }
+      .ws-pill.haswin::after { content: ""; width: 4px; height: 4px; border-radius: 99px; background: #2dd4a8; margin-left: 4px; }
+      .ws-pill.on { background: #2dd4a8; color: #06231c; }
+      .ws-pill.on::after { background: #06231c; }
+      .topbar .tb-title { font-weight: 700; color: #e8f0ec; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .topbar .tb-right { margin-left: auto; display: flex; gap: 12px; color: #9db3a8; white-space: nowrap; align-items: center; }
+      .tb-note { color: #f5b04c; font-weight: 700; }
+      .winarea { position: relative; flex: 1; display: flex; gap: 10px; padding: 12px; min-height: 300px; }
+      .winarea.gaps-off { gap: 0; padding: 6px; }
+      .win {
+        flex: 1 1 0; min-width: 0; display: flex; flex-direction: column;
+        background: #141c1a; border: 1.5px solid rgba(255,255,255,0.14); border-radius: 9px;
+        overflow: hidden; transition: flex 0.25s ease, opacity 0.25s ease;
+      }
+      .win.focused { border-color: #2dd4a8; box-shadow: 0 0 0 1px #2dd4a8, 0 14px 30px rgba(0,0,0,0.4); }
+      .win.full { position: absolute; inset: 0; border-radius: 0; border: none; z-index: 8; }
+      .win.fullwidth { flex-grow: 3; }
+      .win.floating { flex: 0 1 58%; align-self: center; height: 68%; box-shadow: 0 22px 44px rgba(0,0,0,0.55); }
+      .win.ghost { opacity: 0.55; }
+      .win-head {
+        display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+        background: rgba(255,255,255,0.06); font-family: "IBM Plex Mono", monospace;
+        font-size: 12.5px; font-weight: 700; color: #cfe0d7; flex: none;
+      }
+      .win-head .dotty { width: 9px; height: 9px; border-radius: 99px; background: #2dd4a8; flex: none; }
+      .win-head .tags { margin-left: auto; font-weight: 600; font-size: 10.5px; color: #f5b04c; letter-spacing: 0.05em; text-transform: uppercase; }
+      .win-body { padding: 12px 14px; font-size: 13.5px; color: #b9cdc2; overflow: hidden; flex: 1; }
+      .win-body.mono { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; line-height: 1.75; }
+      .win-body .prompt-line { color: #2dd4a8; }
+      .win-body .addr {
+        background: rgba(255,255,255,0.08); border-radius: 99px; padding: 4px 12px;
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; color: #e8f0ec; margin-bottom: 10px;
+      }
+      .win-body h4 { margin: 2px 0 6px; color: #e8f0ec; font-size: 15px; }
+      .win-body ul { margin: 4px 0; padding-left: 18px; }
+      .empty-ws { margin: auto; text-align: center; color: #7d968a; font-size: 14px; max-width: 340px; }
+      .empty-ws .big { font-size: 16px; font-weight: 700; color: #b9cdc2; display: block; margin-bottom: 4px; }
+      .sim-overlay {
+        position: absolute; inset: 0; z-index: 20; display: flex; align-items: flex-start; justify-content: center;
+        background: rgba(5, 10, 8, 0.55); padding: 34px 14px 14px;
+      }
+      .menu-panel {
+        width: min(430px, 100%); background: #101815; border: 1px solid rgba(45,212,168,0.4);
+        border-radius: 12px; padding: 14px; box-shadow: 0 24px 50px rgba(0,0,0,0.6);
+        max-height: 100%; overflow: auto;
+      }
+      .menu-panel h4 { margin: 0 0 4px; font-size: 15px; color: #e8f0ec; }
+      .menu-panel .mp-sub { font-size: 12.5px; color: #9db3a8; margin: 0 0 10px; }
+      .menu-item { display: flex; justify-content: space-between; gap: 10px; padding: 7px 9px; border-radius: 7px; font-size: 13.5px; color: #cfe0d7; }
+      .menu-item:hover { background: rgba(45,212,168,0.14); }
+      .menu-item .mk { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: #7d968a; }
+      .menu-search {
+        width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 8px; color: #e8f0ec; padding: 8px 11px; font: inherit; font-size: 13.5px; margin-bottom: 10px;
+      }
+      .sim-note {
+        position: absolute; right: 12px; top: 46px; z-index: 30; max-width: 280px;
+        background: #101815; border: 1px solid rgba(245,176,76,0.55); color: #f3e9d2;
+        border-radius: 10px; padding: 10px 12px; font-size: 13px; box-shadow: 0 14px 30px rgba(0,0,0,0.5);
+      }
+      .sim-note strong { color: #f5b04c; display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2px; }
+      .caption {
+        margin-top: 12px; border-radius: 10px; padding: 12px 14px; font-size: 15px;
+        background: var(--surface-2); border: 1px solid var(--line); min-height: 52px;
+      }
+      .caption strong { color: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .caption strong { color: var(--accent); } }
+      .caption.good { background: var(--good-soft); border-color: var(--good); }
+      .caption.bad { background: var(--bad-soft); border-color: var(--bad); }
+      .caption .cap-keys { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 13.5px; display: block; margin-bottom: 2px; }
+
+      /* ---------- On-screen keyboard ---------- */
+      .kb { margin-top: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+      .kb-row { display: flex; gap: 5px; margin-bottom: 5px; }
+      .kb-row:last-child { margin-bottom: 0; }
+      .kb-key {
+        flex: 1 1 0; min-width: 0; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 13px;
+        background: var(--key-bg); color: var(--key-ink);
+        border: 1.5px solid var(--key-edge); border-bottom-width: 3.5px; border-radius: 8px;
+        padding: 8px 2px; cursor: pointer; text-align: center; min-height: 2.6rem;
+        white-space: nowrap; overflow: hidden;
+      }
+      .kb-key.w14 { flex-grow: 1.4; } .kb-key.w18 { flex-grow: 1.8; } .kb-key.w22 { flex-grow: 2.2; }
+      .kb-key.space { flex-grow: 5.4; }
+      .kb-key.mod { background: var(--surface); font-weight: 700; }
+      .kb-key.super { border-color: var(--accent); color: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .kb-key.super { color: var(--accent); } }
+      .kb-key.latched { background: var(--accent); color: #fff; border-color: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .kb-key.latched { color: #06231c; } }
+      .kb-key.lit { background: var(--amber); border-color: var(--amber); color: #fff; box-shadow: 0 0 0 3px var(--amber-soft); }
+      .kb-hint { font-size: 12.5px; color: var(--ink-faint); margin-top: 8px; }
+      .kb-hint strong { color: var(--ink-soft); }
+
+      /* ---------- Quiz check ---------- */
+      .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 20px 20px; margin-top: 14px; }
+      .prompt-keys { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 4px 0 6px; }
+      .prompt-action { font-size: 23px; font-weight: 800; line-height: 1.25; margin: 2px 0 6px; }
+      .prompt-sub { color: var(--ink-soft); font-size: 15px; margin: 0 0 4px; }
+      .keycap {
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 16px;
+        background: var(--key-bg); color: var(--key-ink);
+        border: 1.5px solid var(--key-edge); border-bottom-width: 4px; border-radius: 8px; padding: 7px 12px; white-space: nowrap;
+      }
+      .keycap.big { font-size: 19px; padding: 10px 15px; border-radius: 10px; }
+      .keycap.sm { font-size: 13.5px; padding: 4px 9px; border-bottom-width: 3px; border-radius: 7px; }
+      .plus { color: var(--ink-faint); font-weight: 700; font-family: "IBM Plex Mono", monospace; }
+      .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+      .opt {
+        font: inherit; text-align: left; background: var(--surface-2); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 13px 14px; cursor: pointer; font-size: 15.5px; font-weight: 600;
+        color: var(--ink); display: flex; align-items: center; gap: 10px; min-height: 52px;
+      }
+      .opt .num { flex: none; width: 24px; height: 24px; border-radius: 7px; background: var(--bg-2); color: var(--ink-faint); font-family: "IBM Plex Mono", monospace; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+      .opt:hover:not(:disabled) { border-color: var(--accent); }
+      .opt:disabled { cursor: default; }
+      .opt.correct { border-color: var(--good); background: var(--good-soft); }
+      .opt.correct .num { background: var(--good); color: #fff; }
+      .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+      .opt.wrong .num { background: var(--bad); color: #fff; }
+      .opt .keys-inline { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+      .feedback { margin-top: 16px; border-radius: 10px; padding: 12px 14px; font-size: 15px; display: none; }
+      .feedback.show { display: block; }
+      .feedback.good { background: var(--good-soft); }
+      .feedback.bad { background: var(--bad-soft); }
+      .feedback .xp-pop { font-family: "IBM Plex Mono", monospace; font-weight: 700; color: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { .feedback .xp-pop { color: var(--accent); } }
+
+      /* ---------- Round end ---------- */
+      .end-score { font-family: "IBM Plex Mono", monospace; font-size: 44px; font-weight: 700; line-height: 1; }
+      .end-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
+      .end-stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; text-align: center; }
+      .end-stat .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 20px; }
+      .end-stat .l { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+      .unlock-note { background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 10px; padding: 12px 14px; font-size: 15px; margin-bottom: 14px; }
+      .end-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+      /* ---------- Missions ---------- */
+      .mission-list { display: grid; gap: 10px; margin-top: 6px; }
+      .mission-btn {
+        font: inherit; text-align: left; background: var(--surface); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 14px 16px; cursor: pointer; color: var(--ink);
+        display: flex; gap: 12px; align-items: flex-start; box-shadow: var(--shadow);
+      }
+      .mission-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .mission-btn .m-nm { font-weight: 800; font-size: 16px; display: block; }
+      .mission-btn .m-ds { font-size: 13.5px; color: var(--ink-soft); display: block; margin-top: 2px; }
+      .mission-btn .m-state { margin-left: auto; flex: none; font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 700; color: var(--ink-faint); }
+      .mission-btn .m-state.done { color: var(--good); }
+      .steps-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+      .steps-list li {
+        display: flex; gap: 10px; align-items: center; padding: 9px 12px;
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; font-size: 14.5px;
+      }
+      .steps-list li .tick {
+        flex: none; width: 22px; height: 22px; border-radius: 99px; border: 2px solid var(--line);
+        display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: transparent; font-weight: 800;
+      }
+      .steps-list li.now { border-color: var(--accent); }
+      .steps-list li.done { color: var(--ink-soft); }
+      .steps-list li.done .tick { background: var(--good); border-color: var(--good); color: #fff; }
+      .steps-list li .st-keys { margin-left: auto; flex: none; }
+
+      /* ---------- Cheat sheet ---------- */
+      .search-row input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 11px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+      .sheet-group { margin-top: 22px; }
+      .sheet-group h3 { font-size: 16px; margin: 0 0 4px; display: flex; align-items: baseline; gap: 8px; }
+      .sheet-group h3 .count { font-size: 12.5px; color: var(--ink-faint); font-weight: 600; }
+      .sheet-table { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+      .sheet-row { display: flex; gap: 12px; align-items: center; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+      .sheet-row:last-child { border-bottom: none; }
+      .sheet-row .k { flex: 0 0 40%; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+      .sheet-row .a { flex: 1; font-size: 14.5px; }
+      .sheet-row .dot { flex: none; width: 9px; height: 9px; border-radius: 99px; background: var(--line); }
+      .sheet-row .dot.seen { background: var(--amber); }
+      .sheet-row .dot.mastered { background: var(--good); }
+      .try-btn {
+        flex: none; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        border: 1.5px solid var(--accent); color: var(--accent-strong); background: transparent;
+        border-radius: 99px; padding: 5px 12px; min-height: 2rem;
+      }
+      @media (prefers-color-scheme: dark) { .try-btn { color: var(--accent); } }
+      .no-results { color: var(--ink-soft); padding: 18px 4px; }
+
+      /* ---------- Progress ---------- */
+      .prog-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+      .prog-card h3 { margin: 0 0 14px; font-size: 17px; }
+      .cat-row { margin-bottom: 14px; }
+      .cat-row:last-child { margin-bottom: 0; }
+      .cat-head { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
+      .cat-head .nm { font-weight: 700; }
+      .cat-head .pc { font-family: "IBM Plex Mono", monospace; color: var(--ink-soft); font-size: 13px; }
+      .cat-track { height: 9px; background: var(--bg-2); border-radius: 99px; overflow: hidden; }
+      .cat-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+      .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+      .badge { border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px; background: var(--surface-2); }
+      .badge .b-ic { width: 26px; height: 26px; color: var(--ink-faint); }
+      .badge .b-nm { font-weight: 700; font-size: 14.5px; margin-top: 6px; }
+      .badge .b-ds { font-size: 12.5px; color: var(--ink-soft); line-height: 1.4; }
+      .badge.earned { border-color: var(--gold); background: var(--gold-soft); }
+      .badge.earned .b-ic { color: var(--gold); }
+      .totals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .total { text-align: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 6px; }
+      .total .v { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 21px; }
+      .total .l { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+
+      footer { margin-top: 30px; font-size: 13px; color: var(--ink-faint); }
+      footer a { color: var(--accent-strong); }
+      @media (prefers-color-scheme: dark) { footer a { color: var(--accent); } }
+
+      #toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 90px);
+        background: var(--ink); color: var(--bg); border-radius: 12px; padding: 13px 20px;
+        font-weight: 700; font-size: 15px; box-shadow: var(--shadow);
+        transition: transform 0.35s ease; z-index: 60; max-width: calc(100vw - 32px); text-align: center; pointer-events: none;
+      }
+      #toast.show { transform: translate(-50%, 0); }
+      #toast .sub { display: block; font-weight: 500; font-size: 13px; opacity: 0.8; }
+
+      @media (max-width: 680px) {
+        .statsbar { grid-template-columns: 1fr; }
+        .counters { justify-content: flex-start; }
+        .levels { grid-template-columns: repeat(3, 1fr); }
+        .options { grid-template-columns: 1fr; }
+        .totals { grid-template-columns: 1fr 1fr; }
+        .sheet-row { flex-wrap: wrap; }
+        .sheet-row .k { flex: 1 1 100%; }
+        .prompt-action { font-size: 20px; }
+        .task-head .goal { font-size: 19px; }
+        .sim { min-height: 330px; }
+        .winarea { flex-direction: column; }
+        .win.floating { flex: 1 1 auto; height: auto; }
+        .kb-key { font-size: 11px; padding: 7px 1px; }
+        .topbar .tb-title { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .xp-fill, .round-fill, #toast, .win { transition: none; }
+        .sim .flash.go { animation: none; }
+      }
+    </style>
+
+    <style id="omarchy-os-theme">
+      /* ===== Omarchy OS look: Tokyo Night, Waybar chrome, desktop-first, decluttered ===== */
+      :root {
+        color-scheme: dark;
+        --bg: #1a1b26; --bg-2: #16161e; --surface: #24283b; --surface-2: #1f2335;
+        --ink: #c0caf5; --ink-soft: #a9b1d6; --ink-faint: #565f89; --line: #414868;
+        --accent: #7aa2f7; --accent-strong: #7dcfff; --accent-soft: #283457;
+        --amber: #e0af68; --amber-soft: #3b2f1e; --good: #9ece6a; --good-soft: #22331c;
+        --bad: #f7768e; --bad-soft: #3d2230; --key-bg: #24283b; --key-edge: #414868;
+        --key-ink: #c0caf5; --gold: #e0af68; --gold-soft: #3b2f1e;
+        --shadow: 0 8px 24px rgba(0,0,0,0.35); --radius: 12px;
+      }
+      body {
+        background:
+          radial-gradient(1100px 480px at 85% -5%, rgba(122,162,247,0.14), transparent 60%),
+          radial-gradient(900px 520px at -5% 105%, rgba(187,154,247,0.10), transparent 55%),
+          linear-gradient(165deg, #1a1b26, #16161e);
+        background-attachment: fixed;
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+      }
+      .wrap { max-width: 1080px; padding: 12px 14px 40px; }
+      /* Waybar-style slim stats bar (was a heavy card) */
+      .statsbar {
+        background: rgba(36,40,59,0.88); border: 1px solid var(--line); border-radius: 12px;
+        padding: 8px 14px; box-shadow: none; font-family: "JetBrains Mono", monospace;
+      }
+      .lvl-badge { width: 38px; height: 38px; border-radius: 9px; background: var(--accent); color: #1a1b26 !important; }
+      .lvl-badge .n { font-size: 16px; } .lvl-badge .t { font-size: 8px; }
+      .who .rank { font-size: 14px; } .who .xp-line { font-size: 12px; }
+      .xp-track { height: 5px; max-width: 220px; margin-top: 4px; background: #16161e; }
+      .xp-fill { background: var(--accent); }
+      .counter { background: transparent; border: none; padding: 2px 8px; min-width: 0; }
+      .counter .v { font-size: 15px; } .counter.streak.hot { background: transparent; border: none; }
+      .intro { font-size: 13px; margin: 10px 2px 0; }
+      /* Minimal text tabs, no pills */
+      .tabs { gap: 2px; margin: 14px 0 8px; border-bottom: 1px solid var(--line); font-family: "JetBrains Mono", monospace; }
+      .tab { border: none; background: transparent; border-radius: 8px 8px 0 0; padding: 8px 12px; font-size: 13.5px; min-height: 0; }
+      .tab[aria-selected="true"] { background: transparent; color: var(--accent-strong); border: none; box-shadow: inset 0 -2px 0 var(--accent); }
+      /* Compact level strip instead of a 5-card grid */
+      .levels { display: flex; flex-wrap: wrap; gap: 4px; }
+      .level-btn { display: flex; align-items: baseline; gap: 8px; padding: 7px 12px; border-radius: 99px; background: rgba(36,40,59,0.7); box-shadow: none; }
+      .level-btn .nm { font-size: 13.5px; margin: 0; } .level-btn .lv { font-size: 10px; }
+      .level-btn .st { display: none; }
+      .level-btn[aria-pressed="true"] { background: var(--accent-soft); }
+      .level-desc { background: transparent; border: none; padding: 8px 2px 0; font-size: 13px; }
+      /* Quieter progress furniture */
+      .phases { gap: 16px; margin: 12px 0 4px; }
+      .phase-chip { border: none; background: transparent; padding: 2px 0; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; border-radius: 0; }
+      .phase-chip.on { background: transparent; color: var(--accent-strong); box-shadow: 0 2px 0 var(--accent); }
+      .phase-chip.done { color: var(--good); border: none; }
+      .roundbar { margin: 6px 0 8px; } .round-track { height: 5px; background: #16161e; } .round-fill { background: var(--accent); }
+      .q-tag { background: transparent; padding: 0; color: var(--ink-faint); }
+      .task-head .goal { font-size: 20px; }
+      .btn { border-radius: 8px; padding: 9px 16px; font-size: 14px; background: var(--accent); border-color: var(--accent); color: #1a1b26 !important; }
+      .btn.secondary { background: transparent; color: var(--accent-strong) !important; }
+      .btn.ghost { background: transparent; color: var(--ink-soft) !important; border-color: var(--line); }
+      /* The desktop is the page: no card wrapped around it */
+      .sim-shell { background: transparent; border: none; border-radius: 0; box-shadow: none; padding: 0; }
+      .sim {
+        border: 1px solid var(--line); border-radius: 12px; min-height: 430px; color: #c0caf5;
+        background:
+          radial-gradient(1000px 460px at 82% -10%, rgba(122,162,247,0.20), transparent 60%),
+          radial-gradient(820px 460px at 0% 112%, rgba(187,154,247,0.15), transparent 55%),
+          linear-gradient(160deg, #1f2335, #16161e);
+        font-family: "JetBrains Mono", monospace;
+      }
+      .topbar { background: rgba(22,22,30,0.85); font-family: "JetBrains Mono", monospace; }
+      .ws-pill.on { background: var(--accent); color: #1a1b26; }
+      .ws-pill.haswin::after { background: var(--accent); }
+      .win { background: #1f2335; border: 2px solid #414868; border-radius: 10px; animation: winIn 0.45s cubic-bezier(0.2,0.9,0.25,1); }
+      .win.focused { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 18px 36px rgba(0,0,0,0.45); }
+      .win-head .dotty { background: var(--accent); }
+      .win-body .prompt-line { color: var(--accent); }
+      @keyframes winIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: none; } }
+      .menu-panel { background: #1f2335; border-color: var(--accent); }
+      .caption { background: rgba(36,40,59,0.92); border: 1px solid var(--line); border-radius: 10px; margin-top: 10px; font-size: 14px; min-height: 0; padding: 10px 12px; }
+      .caption strong, .caption .cap-keys { color: var(--accent-strong); }
+      /* Physical-keyboard status strip (primary input) */
+      .modstrip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; background: rgba(36,40,59,0.75); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: "JetBrains Mono", monospace; }
+      .omarchy-note { margin: 8px 2px 0; font-size: 13px; color: var(--ink-soft); background: rgba(36,40,59,0.6); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+      .omarchy-note strong { color: var(--accent-strong); }
+      .mod-pill { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-faint); }
+      .mod-pill.on { background: var(--accent); color: #1a1b26; border-color: var(--accent); }
+      .mod-help { font-size: 12.5px; color: var(--ink-soft); font-family: "IBM Plex Sans", sans-serif; flex: 1 1 260px; }
+      .kb-toggle { font: inherit; font-size: 12.5px; cursor: pointer; background: transparent; border: 1px solid var(--line); color: var(--ink-soft); border-radius: 8px; padding: 6px 10px; min-height: 0; }
+      /* On-screen keyboard: fallback only, hidden until asked for */
+      .kb { display: none; } .kb.open { display: block; margin-top: 10px; background: var(--surface-2); }
+      .sim-shell .kb-hint { display: none; } .sim-shell.kb-open .kb-hint { display: block; }
+      .kb-key.latched { background: var(--accent); color: #1a1b26; border-color: var(--accent); }
+      .kb-key.lit { background: var(--amber); border-color: var(--amber); color: #1a1b26; box-shadow: 0 0 0 3px var(--amber-soft); }
+      /* Animated demo keycaps that pop onto the desktop */
+      .demo-keys { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 35; pointer-events: none; }
+      .demo-key { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 17px; background: #c0caf5; color: #1a1b26; border-radius: 9px; padding: 10px 16px; box-shadow: 0 6px 0 #565f89, 0 18px 30px rgba(0,0,0,0.5); animation: demoPop 0.28s cubic-bezier(0.2,1.4,0.4,1); white-space: nowrap; }
+      .demo-key.pressed { transform: translateY(5px); box-shadow: 0 1px 0 #565f89, 0 8px 16px rgba(0,0,0,0.4); background: var(--amber); }
+      @keyframes demoPop { from { opacity: 0; transform: translateY(14px) scale(0.8); } to { opacity: 1; transform: none; } }
+      /* Panels elsewhere follow the same OS theme, flat not cardy */
+      .card, .prog-card, .sheet-table { background: var(--surface); border-color: var(--line); box-shadow: none; }
+      .mission-btn { background: rgba(36,40,59,0.8); border-color: var(--line); box-shadow: none; }
+      .mission-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+      .opt { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
+      .opt .num { background: #16161e; }
+      .keycap { background: var(--key-bg); border-color: var(--key-edge); color: var(--key-ink); }
+      .try-btn { color: var(--accent-strong); border-color: var(--accent); }
+      footer a { color: var(--accent-strong); }
+      #toast { background: #c0caf5; color: #1a1b26; }
+      @media (max-width: 680px) { .sim { min-height: 380px; } .mod-help { flex-basis: 100%; order: 5; } }
+      @media (prefers-reduced-motion: reduce) { .win, .demo-key { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="statsbar">
+        <div class="who">
+          <div class="lvl-badge"><span class="n" id="statLevelNum">1</span><span class="t">Level</span></div>
+          <div style="min-width:0">
+            <div class="rank" id="statRank">Newcomer</div>
+            <div class="xp-line"><span id="statXP">0</span> XP · <span id="statNext">100 XP to Level 2</span></div>
+            <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
+          </div>
+        </div>
+        <div class="counters">
+          <div class="counter"><div class="v" id="statScore">0</div><div class="l">Score</div></div>
+          <div class="counter streak" id="streakBox"><div class="v"><svg class="flame" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-1.5-.5-2.5-1.2-3.7-.9 1-1.6 1.4-1.6 1.4C14.6 7 13.5 4 12 2zm0 19a7 7 0 0 1-7-7c0-5 6-7.5 6-12 3 2.5 3.4 5.3 3.2 7.2.6-.4 1.2-1 1.7-2 1.2 1.7 2.1 3.7 2.1 5.8a7 7 0 0 1-7 7z"/></svg><span id="statStreak">0</span></div><div class="l">Streak</div></div>
+          <div class="counter"><div class="v" id="statBest">0</div><div class="l">Best streak</div></div>
+        </div>
+      </div>
+
+      <p class="intro">Learn Omarchy by <strong>doing it</strong> on the simulated desktop below — played on Omarchy itself, so your <strong>real keyboard</strong> is the controller, exactly as Hyprland sees it. Hold <strong>Super</strong> (plus Shift / Ctrl / Alt when the shortcut needs them) and press the final key. No substitutes, no workarounds — Super is just Super. Progress saves on this device.</p>
+      <p class="omarchy-note"><strong>Playing on the real OS:</strong> Hyprland acts on these shortcuts too, so a combo may fire on your actual desktop as well as in the game — and a workspace jump (Super + a number) will move your real desktop with it. Super + 1 brings you back to the browser. If Hyprland grabs a combo before the browser ever sees it, the fallback on-screen keyboard under the desktop still performs it in the game.</p>
+
+      <nav class="tabs" role="tablist" aria-label="Game sections">
+        <button class="tab" role="tab" id="tab-play" aria-selected="true" data-view="play">Lessons</button>
+        <button class="tab" role="tab" id="tab-missions" aria-selected="false" data-view="missions">Missions</button>
+        <button class="tab" role="tab" id="tab-sandbox" aria-selected="false" data-view="sandbox">Sandbox</button>
+        <button class="tab" role="tab" id="tab-learn" aria-selected="false" data-view="learn">Cheat sheet</button>
+        <button class="tab" role="tab" id="tab-progress" aria-selected="false" data-view="progress">Progress &amp; badges</button>
+      </nav>
+
+      <!-- ============ PLAY / LESSONS ============ -->
+      <section id="view-play">
+        <div class="levels" id="levelPicker" role="group" aria-label="Choose a level"></div>
+        <div class="level-desc" id="levelDesc"></div>
+        <div id="lessonArea"></div>
+      </section>
+
+      <!-- ============ MISSIONS ============ -->
+      <section id="view-missions" hidden>
+        <p style="color:var(--ink-soft); font-size:14.5px; margin:2px 2px 12px;">Real work is a sequence, not a single key. Pick a mission, then perform each step in the desktop — the checklist ticks off as the simulator sees you do it. First completion of each mission earns bonus XP.</p>
+        <div class="mission-list" id="missionList"></div>
+        <div id="missionArea" style="margin-top:14px;"></div>
+      </section>
+
+      <!-- ============ SANDBOX ============ -->
+      <section id="view-sandbox" hidden>
+        <p style="color:var(--ink-soft); font-size:14.5px; margin:2px 2px 12px;">Free play — no score, no pressure. Hold Super on your real keyboard, press anything, and watch what it does. Try rows straight from the cheat sheet with their <strong>Try it</strong> buttons.</p>
+        <div id="sandboxArea"></div>
+      </section>
+
+      <!-- ============ CHEAT SHEET ============ -->
+      <section id="view-learn" hidden>
+        <div class="search-row">
+          <input type="search" id="sheetSearch" placeholder="Search shortcuts — try “workspace”, “browser”, “screenshot”…" aria-label="Search shortcuts" />
+        </div>
+        <p style="color:var(--ink-soft); font-size:14px; margin:6px 2px 0;">The dot beside each row fills in as you perform or answer questions about it. Hit <strong>Try it</strong> on any row to jump into the Sandbox and do it for real. Bindings are Omarchy's defaults, v4.0.4.</p>
+        <div id="sheetBody"></div>
+      </section>
+
+      <!-- ============ PROGRESS ============ -->
+      <section id="view-progress" hidden>
+        <div class="prog-card">
+          <h3>Your totals</h3>
+          <div class="totals">
+            <div class="total"><div class="v" id="totAnswered">0</div><div class="l">Answered</div></div>
+            <div class="total"><div class="v" id="totAccuracy">—</div><div class="l">Accuracy</div></div>
+            <div class="total"><div class="v" id="totRounds">0</div><div class="l">Rounds done</div></div>
+            <div class="total"><div class="v" id="totCombos">0</div><div class="l">Combos nailed</div></div>
+          </div>
+          <p style="font-size:13.5px; color:var(--ink-soft); margin:14px 0 0;">Progress is saved automatically in this browser (localStorage), so you can close the tab and pick up where you left off.</p>
+          <div class="controls-row"><button class="btn ghost small" id="resetProgress" type="button">Reset all progress</button></div>
+        </div>
+        <div class="prog-card">
+          <h3>Accuracy by category</h3>
+          <div id="catBars"></div>
+        </div>
+        <div class="prog-card">
+          <h3>Badges</h3>
+          <div class="badges" id="badgeGrid"></div>
+        </div>
+      </section>
+
+      <footer>
+        All bindings are Omarchy's defaults from <a href="https://omarchylinux.org/reference/keybindings/" target="_blank" rel="noopener">Every Omarchy keybinding (v4.0.4)</a>, omarchylinux.org — 228 bindings in the full reference; loop-generated families (workspaces 1–10, resize steps, media keys) are taught here as patterns. On Omarchy itself, press <strong>Super + K</strong> any time to open the built-in searchable keybinding viewer.
+      </footer>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Shared simulator template: cloned into Lessons, Missions and Sandbox -->
+    <template id="simTemplate">
+      <div class="sim-shell">
+        <div class="sim">
+          <div class="topbar">
+            <div class="ws-pills"></div>
+            <span class="tb-title"></span>
+            <span class="tb-right"><span class="tb-note"></span><span class="tb-clock"></span><span>Wi-Fi · Battery 84%</span></span>
+          </div>
+          <div class="winarea"></div>
+          <div class="flash"></div>
+          <div class="demo-keys" aria-hidden="true"></div>
+        </div>
+        <div class="modstrip">
+          <span class="mod-pill" data-pill="Super">SUPER</span>
+          <span class="mod-pill" data-pill="Shift">SHIFT</span>
+          <span class="mod-pill" data-pill="Ctrl">CTRL</span>
+          <span class="mod-pill" data-pill="Alt">ALT</span>
+          <span class="mod-help">Your real keyboard is the controller — hold <strong>Super</strong> (plus Shift / Ctrl / Alt when needed) and press the final key, exactly as on Omarchy. The pills light up live as each modifier registers.</span>
+          <button type="button" class="kb-toggle" aria-expanded="false">On-screen keyboard</button>
+        </div>
+        <div class="caption" aria-live="polite"></div>
+        <div class="kb" role="group" aria-label="On-screen keyboard (fallback)"></div>
+        <p class="kb-hint"><strong>Fallback keyboard:</strong> for any combo Hyprland grabs before your browser sees it — click Super (and Shift / Ctrl / Alt if needed) so they latch on, then click the final key. Clicking a latched modifier again cancels it.</p>
+      </div>
+    </template>
+
+    <script>
+    "use strict";
+    /* ================= DATA — Omarchy default keybindings, v4.0.4 =================
+       Source: https://omarchylinux.org/reference/keybindings/
+       keys: display string, parts separated by " + ".
+       quiz:false = shown in the cheat sheet only (duplicate or hardware key). */
+    var S = [
+      /* Essentials */
+      {k:"Super + Enter", a:"Open the terminal", c:"Applications", ess:1},
+      {k:"Super + Space", a:"Open the Omarchy menu", c:"Menus", ess:1},
+      {k:"Super + Alt + Space", a:"Open the Apps menu", c:"Menus", ess:1},
+      {k:"Super + W", a:"Close the current window", c:"Windows", ess:1},
+      {k:"Super + F", a:"Make the window full screen", c:"Windows", ess:1},
+      {k:"Super + Arrow Keys", a:"Move focus between windows", c:"Windows", ess:1},
+      {k:"Super + 1–9", a:"Switch to workspace 1–9 (0 = workspace 10)", c:"Windows", ess:1},
+      {k:"Super + Shift + 1–9", a:"Send this window to workspace 1–9", c:"Windows", ess:1},
+      {k:"Print Screen", a:"Take a screenshot", c:"Capture", ess:1},
+      {k:"Super + K", a:"Show every keybinding", c:"Menus", ess:1},
+
+      /* Applications */
+      {k:"Super + Shift + Enter", a:"Open the web browser", c:"Applications"},
+      {k:"Super + Shift + F", a:"Open the file manager", c:"Applications"},
+      {k:"Super + Alt + Shift + F", a:"Open the file manager at the current folder", c:"Applications"},
+      {k:"Super + Shift + B", a:"Open the web browser (second binding)", c:"Applications", quiz:false},
+      {k:"Super + Shift + Alt + B", a:"Open the browser in a private window", c:"Applications"},
+      {k:"Super + Shift + N", a:"Open the text editor", c:"Applications"},
+      {k:"Super + Alt + Enter", a:"Open a Tmux session", c:"Applications"},
+      {k:"Super + Ctrl + Enter", a:"Open Herdr", c:"Applications"},
+      {k:"Super + Shift + M", a:"Open Music (Spotify)", c:"Applications"},
+      {k:"Super + Shift + Alt + M", a:"Open the Music TUI", c:"Applications"},
+      {k:"Super + Shift + D", a:"Open Docker", c:"Applications"},
+      {k:"Super + Shift + G", a:"Open Signal", c:"Applications"},
+      {k:"Super + Shift + O", a:"Open Obsidian", c:"Applications"},
+      {k:"Super + Shift + W", a:"Open Omawrite", c:"Applications"},
+      {k:"Super + Shift + /", a:"Open Passwords (1Password)", c:"Applications"},
+      {k:"Super + Shift + A", a:"Open ChatGPT", c:"Applications"},
+      {k:"Super + Shift + Alt + A", a:"Open Grok", c:"Applications"},
+      {k:"Super + Shift + C", a:"Open the Calendar", c:"Applications"},
+      {k:"Super + Shift + Alt + E", a:"Write a new email", c:"Applications"},
+      {k:"Super + Shift + E", a:"Open Email", c:"Applications"},
+      {k:"Super + Shift + Y", a:"Open YouTube", c:"Applications"},
+      {k:"Super + Shift + Alt + G", a:"Open WhatsApp", c:"Applications"},
+      {k:"Super + Shift + Ctrl + G", a:"Open Google Messages", c:"Applications"},
+      {k:"Super + Shift + P", a:"Open Google Photos", c:"Applications"},
+      {k:"Super + Shift + S", a:"Open Google Maps", c:"Applications"},
+      {k:"Super + Shift + X", a:"Open X", c:"Applications"},
+      {k:"Super + Shift + Alt + X", a:"Post on X", c:"Applications"},
+
+      /* Clipboard */
+      {k:"Super + C", a:"Universal copy", c:"Clipboard"},
+      {k:"Super + V", a:"Universal paste", c:"Clipboard"},
+      {k:"Super + X", a:"Universal cut", c:"Clipboard"},
+      {k:"Super + Ctrl + V", a:"Open the clipboard manager", c:"Clipboard"},
+
+      /* Windows & tiling */
+      {k:"Ctrl + Alt + Delete", a:"Close all windows", c:"Windows"},
+      {k:"Super + J", a:"Toggle the window split", c:"Windows"},
+      {k:"Super + P", a:"Make the window a pseudo window", c:"Windows"},
+      {k:"Super + T", a:"Toggle the window floating / tiling", c:"Windows"},
+      {k:"Super + Ctrl + F", a:"Tiled full screen", c:"Windows"},
+      {k:"Super + Alt + F", a:"Make the window full width", c:"Windows"},
+      {k:"Super + O", a:"Pop the window out (float and pin on top)", c:"Windows"},
+      {k:"Super + L", a:"Toggle the workspace layout", c:"Windows"},
+      {k:"Super + Shift + Alt + 1–9", a:"Move window to workspace 1–9 without following it", c:"Windows"},
+      {k:"Super + S", a:"Toggle the scratchpad", c:"Windows"},
+      {k:"Super + Alt + S", a:"Move the window to the scratchpad", c:"Windows"},
+      {k:"Super + Tab", a:"Go to the next workspace", c:"Windows"},
+      {k:"Super + Shift + Tab", a:"Go to the previous workspace", c:"Windows"},
+      {k:"Super + Ctrl + Tab", a:"Go back to the previous workspace", c:"Windows"},
+      {k:"Super + Shift + Arrow Keys", a:"Swap the window in that direction", c:"Windows"},
+      {k:"Alt + Tab", a:"Focus the next window", c:"Windows"},
+      {k:"Alt + Shift + Tab", a:"Focus the previous window", c:"Windows"},
+      {k:"Ctrl + Alt + Tab", a:"Focus the next monitor", c:"Windows"},
+      {k:"Super + G", a:"Toggle window grouping", c:"Windows"},
+      {k:"Super + Alt + G", a:"Move the window out of its group", c:"Windows"},
+      {k:"Super + Alt + Arrow Keys", a:"Move the window into a group in that direction", c:"Windows"},
+      {k:"Super + =", a:"Expand the window's width", c:"Windows"},
+      {k:"Super + -", a:"Shrink the window's width", c:"Windows"},
+      {k:"Super + Shift + =", a:"Expand the window's height", c:"Windows"},
+      {k:"Super + Shift + -", a:"Shrink the window's height", c:"Windows"},
+      {k:"Super + /", a:"Scale the monitor up", c:"Windows"},
+      {k:"Super + Alt + /", a:"Scale the monitor down", c:"Windows"},
+      {k:"Super + Backspace", a:"Toggle window transparency", c:"Windows"},
+      {k:"Super + Shift + Backspace", a:"Toggle window gaps", c:"Windows"},
+      {k:"Super + Ctrl + Backspace", a:"Toggle the window's square aspect ratio", c:"Windows"},
+
+      /* Menus & utilities */
+      {k:"Super + Esc", a:"Open the system menu", c:"Menus"},
+      {k:"Super + Alt + K", a:"Show the Tmux keybindings", c:"Menus"},
+      {k:"Super + Ctrl + K", a:"Show the Herdr keybindings", c:"Menus"},
+      {k:"Super + Ctrl + E", a:"Open the emoji picker", c:"Menus"},
+      {k:"Super + Ctrl + C", a:"Open the capture menu", c:"Menus"},
+      {k:"Super + Ctrl + Q", a:"Open the calculator", c:"Menus"},
+      {k:"Super + Shift + Space", a:"Toggle the top bar", c:"Menus"},
+      {k:"Super + Ctrl + Space", a:"Open the background switcher", c:"Menus"},
+      {k:"Super + Shift + Ctrl + Space", a:"Open the theme menu", c:"Menus"},
+      {k:"Super + ,", a:"Dismiss the last notification", c:"Menus"},
+      {k:"Super + Shift + ,", a:"Dismiss all notifications", c:"Menus"},
+      {k:"Super + Ctrl + ,", a:"Toggle silencing notifications", c:"Menus"},
+      {k:"Super + Alt + ,", a:"Invoke the last notification", c:"Menus"},
+      {k:"Super + Ctrl + I", a:"Toggle locking on idle", c:"Menus"},
+      {k:"Super + Ctrl + N", a:"Toggle night light", c:"Menus"},
+      {k:"Super + Ctrl + L", a:"Lock the system", c:"Menus"},
+      {k:"Super + Ctrl + T", a:"Open Activity (btop)", c:"Menus"},
+      {k:"Super + Ctrl + W", a:"Open Network / Wi-Fi settings", c:"Menus"},
+      {k:"Super + Ctrl + B", a:"Open Bluetooth settings", c:"Menus"},
+      {k:"Super + Ctrl + A", a:"Open Audio settings", c:"Menus"},
+      {k:"Super + Ctrl + P", a:"Open Power settings", c:"Menus"},
+      {k:"Super + Ctrl + D", a:"Open Display settings", c:"Menus"},
+      {k:"Super + Ctrl + Z", a:"Zoom in", c:"Menus"},
+      {k:"Super + Ctrl + Alt + Z", a:"Reset the zoom", c:"Menus"},
+      {k:"Super + Ctrl + Delete", a:"Toggle the laptop display", c:"Menus"},
+      {k:"Super + Ctrl + R", a:"Set a reminder", c:"Menus"},
+      {k:"Super + Ctrl + Alt + R", a:"Show reminders", c:"Menus"},
+      {k:"Super + Ctrl + Alt + T", a:"Show the time", c:"Menus"},
+      {k:"Super + Ctrl + Alt + B", a:"Show the battery remaining", c:"Menus"},
+      {k:"Super + Ctrl + Alt + W", a:"Toggle the weather widget", c:"Menus"},
+      {k:"Super + Ctrl + S", a:"Share", c:"Menus"},
+      {k:"Super + Ctrl + .", a:"Transcode", c:"Menus"},
+      {k:"Super + Shift + Ctrl + A", a:"Open the AI Agent", c:"Menus"},
+      {k:"Super + Ctrl + X", a:"Toggle dictation", c:"Menus"},
+      {k:"F9", a:"Start / stop dictation (push-to-talk)", c:"Menus"},
+
+      /* Capture */
+      {k:"Alt + Print Screen", a:"Start a screen recording", c:"Capture"},
+      {k:"Super + Print Screen", a:"Open the colour picker", c:"Capture"},
+      {k:"Super + Ctrl + Print Screen", a:"Extract text (OCR) from a screenshot", c:"Capture"},
+
+      /* Media keys — cheat sheet only */
+      {k:"Volume Up / Down", a:"Volume up / down", c:"Media", quiz:false},
+      {k:"Mute", a:"Mute the volume", c:"Media", quiz:false},
+      {k:"Mic Mute", a:"Mute the microphone", c:"Media", quiz:false},
+      {k:"Brightness Up / Down", a:"Brightness up / down", c:"Media", quiz:false},
+      {k:"Shift + Brightness Up / Down", a:"Brightness maximum / minimum", c:"Media", quiz:false},
+      {k:"Keyboard Brightness Up / Down", a:"Keyboard backlight up / down", c:"Media", quiz:false},
+      {k:"Touchpad Toggle", a:"Toggle the touchpad", c:"Media", quiz:false},
+      {k:"Next / Previous Track · Play / Pause", a:"Media playback controls", c:"Media", quiz:false}
+    ];
+
+    /* Level 3 — the patterns behind the bindings (quiz checks) */
+    var PATTERNS = [
+      {q:"Super + a number key (like Super + 4)", a:"Switch to that workspace", opts:["Switch to that workspace","Move the window to that workspace","Launch the app in that slot","Open that workspace's menu"]},
+      {q:"Super + Shift + a number key (like Super + Shift + 4)", a:"Move the window to that workspace", opts:["Move the window to that workspace","Switch to that workspace, leaving the window behind","Close the window on that workspace","Rename that workspace"]},
+      {q:"Super + Shift + a letter (like Super + Shift + G)", a:"Launch an app (here: Signal)", opts:["Launch an app (here: Signal)","Open a system setting","Copy something","Group the window"]},
+      {q:"Super + Ctrl + a letter (like Super + Ctrl + B)", a:"Open a system control (here: Bluetooth)", opts:["Open a system control (here: Bluetooth)","Launch an app","Cut the selection","Float the window"]},
+      {q:"Super + Shift + Alt + a number key", a:"Move the window to that workspace without following it", opts:["Move the window to that workspace without following it","Move the window there and follow it","Switch to that workspace","Send every window to that workspace"]},
+      {q:"Adding Alt to a Super shortcut (like Super + F vs Super + Alt + F)", a:"Usually gives a close variant — full screen becomes full width", opts:["Usually gives a close variant — full screen becomes full width","Always opens the same thing in a private window","Always closes the window","Turns the shortcut off"]},
+      {q:"Super + Tab, then Super + Shift + Tab", a:"Cycle workspaces forwards, then backwards", opts:["Cycle workspaces forwards, then backwards","Cycle windows forwards, then backwards","Open then close the Omarchy menu","Zoom in, then back out"]},
+      {q:"Print Screen on its own vs Super + Print Screen", a:"Screenshot vs colour picker", opts:["Screenshot vs colour picker","Screenshot vs screen recording","Colour picker vs screenshot","Both take a screenshot"]},
+      {q:"Super + Shift + Alt + a letter (like Super + Shift + Alt + E)", a:"A variant of the app shortcut — here, a new email instead of the inbox", opts:["A variant of the app shortcut — here, a new email instead of the inbox","The same app, but minimised","Uninstall the app","The app's settings"]},
+      {q:"Super + Ctrl + Alt + a letter (like Super + Ctrl + Alt + B)", a:"Show a quick status readout (here: battery remaining)", opts:["Show a quick status readout (here: battery remaining)","Launch an app in a private window","Move the window to a workspace","Reset the system setting"]}
+    ];
+
+    /* Level 4 — two-step combos: do step 1, then step 2 */
+    var COMBOS = [
+      {goal:"Open a terminal, then send it to workspace 3", steps:["Super + Enter","Super + Shift + 3"], distract:["Super + 3","Super + Shift + Enter","Super + W","Super + Ctrl + V"]},
+      {goal:"Switch to workspace 5, then open a terminal there", steps:["Super + 5","Super + Enter"], distract:["Super + Shift + 5","Super + Alt + Enter","Super + Space","Super + T"]},
+      {goal:"Open the file manager, then make it full screen", steps:["Super + Shift + F","Super + F"], distract:["Super + Alt + F","Super + Ctrl + F","Super + Shift + Enter","Super + O"]},
+      {goal:"Copy something, then open the clipboard manager to find it", steps:["Super + C","Super + Ctrl + V"], distract:["Super + V","Super + X","Super + Ctrl + C","Super + K"]},
+      {goal:"Open Spotify, then send it to workspace 4", steps:["Super + Shift + M","Super + Shift + 4"], distract:["Super + 4","Super + Shift + Alt + M","Super + Shift + G","Super + Tab"]},
+      {goal:"Open the text editor, then float it above the tiling", steps:["Super + Shift + N","Super + T"], distract:["Super + F","Super + O","Super + Shift + W","Super + J"]},
+      {goal:"Take a screenshot, then pick a colour from the screen", steps:["Print Screen","Super + Print Screen"], distract:["Alt + Print Screen","Super + Ctrl + Print Screen","Super + Ctrl + C","Super + Space"]},
+      {goal:"Open the browser, then send it to workspace 2", steps:["Super + Shift + Enter","Super + Shift + 2"], distract:["Super + 2","Super + Enter","Super + Shift + Alt + B","Super + Ctrl + Tab"]}
+    ];
+
+    /* Close-variant sets for Level 4 trap checks */
+    var VARIANTS = [
+      {k:"Super + F", sib:["Super + Alt + F","Super + Ctrl + F","Super + T"]},
+      {k:"Super + Space", sib:["Super + Alt + Space","Super + Ctrl + Space","Super + Esc"]},
+      {k:"Super + Enter", sib:["Super + Shift + Enter","Super + Alt + Enter","Super + Ctrl + Enter"]},
+      {k:"Super + V", sib:["Super + Ctrl + V","Super + C","Super + X"]},
+      {k:"Super + Tab", sib:["Super + Shift + Tab","Super + Ctrl + Tab","Alt + Tab"]},
+      {k:"Print Screen", sib:["Alt + Print Screen","Super + Print Screen","Super + Ctrl + Print Screen"]}
+    ];
+
+    var LEVELS = [
+      {n:1, name:"Essentials", desc:"<strong>Level 1 · Essentials.</strong> The ten shortcuts worth learning first. Each one starts with a demo on the fake desktop — watch it, then do it yourself, then a one-question check. Score 70% or better to unlock Level 2."},
+      {n:2, name:"Everyday", desc:"<strong>Level 2 · Everyday.</strong> Twelve more bindings from every category — apps, clipboard, menus, capture — learned the same way: demo first, then your turn in the simulator. Score 70% to unlock Level 3."},
+      {n:3, name:"Patterns", desc:"<strong>Level 3 · Patterns.</strong> Omarchy's bindings follow rules: Super + number travels, Super + Shift launches or moves, Super + Ctrl configures. Each pattern is demoed with one example — then you prove it with a different one. Score 70% to unlock Level 4."},
+      {n:4, name:"Combos", desc:"<strong>Level 4 · Combos &amp; traps.</strong> Real work is a sequence: open the app, then send it somewhere. Watch the two-step demo, perform both steps in order, and dodge the close-variant trap checks. Score 70% to unlock Level 5."},
+      {n:5, name:"Lightning", desc:"<strong>Level 5 · Lightning.</strong> Sixty seconds in the simulator: a prompt appears, you perform the shortcut on the desktop. Right answers score; wrong combos cost 3 seconds. How many can you land?"}
+    ];
+    var UNLOCK_SCORE = 0.7;
+
+    var RANKS = ["Newcomer","Getting Warm","Shortcut Scout","Tiling Apprentice","Window Wrangler","Workspace Ranger","Keybind Adept","Combo Crafter","Omarchy Ninja","Grand Tiler"];
+    function rankFor(xp){ var i = Math.min(RANKS.length - 1, Math.floor(xp / 150)); return {num: i + 1, name: RANKS[i], nextAt: (i + 1) * 150, isMax: i === RANKS.length - 1}; }
+
+    var BADGES = [
+      {id:"first", name:"First Steps", desc:"Finish your first round.", icon:"M5 12h14M13 6l6 6-6 6"},
+      {id:"hands", name:"Hands On", desc:"Perform 10 shortcuts yourself in the simulator.", icon:"M9 11.5V6a1.5 1.5 0 0 1 3 0v5m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V12m0-3a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1.6a7 7 0 0 1-5.6-3.4L4.6 13a1.6 1.6 0 0 1 2.6-1.8L9 13.5"},
+      {id:"streak5", name:"On Fire", desc:"Reach a streak of 5 correct in a row.", icon:"M12 3c1 3.5-3.5 5-3.5 8.5a3.8 3.8 0 0 0 7.6 0c0-1.3-.4-2.1-1-3.2-.8.9-1.4 1.2-1.4 1.2C14.5 6.6 13.6 4.4 12 3z"},
+      {id:"streak10", name:"Inferno", desc:"Reach a streak of 10 correct in a row.", icon:"M12 2c1.2 4.2-4.2 6-4.2 10.2a4.6 4.6 0 0 0 9.2 0c0-1.6-.5-2.6-1.2-3.9-.9 1-1.7 1.5-1.7 1.5C14.7 7.2 13.6 4.2 12 2z"},
+      {id:"perfect", name:"Flawless Round", desc:"Score 100% in a round.", icon:"M12 3l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 15.9l-5.1 2.8L8 13 3.7 9l5.8-.7z"},
+      {id:"pattern", name:"Pattern Pro", desc:"Score 70% or better in a Level 3 round.", icon:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"},
+      {id:"combo", name:"Combo Master", desc:"Nail 5 combos in Level 4.", icon:"M8 7h13M8 12h13M8 17h13M3.5 7h.01M3.5 12h.01M3.5 17h.01"},
+      {id:"trap", name:"Trap Spotter", desc:"Get 3 close-variant trap questions right.", icon:"M12 9v4M12 17h.01M10.3 3.9L2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"},
+      {id:"lightning", name:"Lightning Fingers", desc:"Score 10 or more in a Lightning round.", icon:"M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z"},
+      {id:"mission", name:"Mission Control", desc:"Complete a guided mission.", icon:"M4 21V4m0 1h13l-2.5 4L17 13H4"},
+      {id:"scholar", name:"Bookworm", desc:"Open the cheat sheet.", icon:"M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"},
+      {id:"allrounder", name:"All-Rounder", desc:"Answer questions in all six categories.", icon:"M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"}
+    ];
+
+    /* Guided missions — real sequences, checked step by step in the simulator */
+    var MISSIONS = [
+      {id:"m1", name:"Terminal Shuffle", desc:"The classic first move: open a terminal, send it to workspace 3, then hop back to workspace 1.", steps:[
+        {combo:"Super + Enter", text:"Open a terminal"},
+        {combo:"Super + Shift + 3", text:"Send the terminal to workspace 3"},
+        {combo:"Super + 1", text:"Switch back to workspace 1"}
+      ]},
+      {id:"m2", name:"Reading Corner", desc:"Set the browser up on its own workspace, then give it the whole screen.", steps:[
+        {combo:"Super + Shift + Enter", text:"Open the web browser"},
+        {combo:"Super + Shift + 2", text:"Send the browser to workspace 2"},
+        {combo:"Super + 2", text:"Switch to workspace 2"},
+        {combo:"Super + F", text:"Make the browser full screen"}
+      ]},
+      {id:"m3", name:"Snap & Tidy", desc:"Open a terminal, grab a screenshot of it, then close it again.", steps:[
+        {combo:"Super + Enter", text:"Open a terminal"},
+        {combo:"Print Screen", text:"Take a screenshot"},
+        {combo:"Super + W", text:"Close the terminal"}
+      ]},
+      {id:"m4", name:"Menu Tour", desc:"Open the Omarchy menu, close it, then open the keybinding viewer — and close that too.", steps:[
+        {combo:"Super + Space", text:"Open the Omarchy menu"},
+        {combo:"Esc", text:"Close the menu (Esc)"},
+        {combo:"Super + K", text:"Open the keybinding viewer"},
+        {combo:"Esc", text:"Close the viewer (Esc)"}
+      ]},
+      {id:"m5", name:"Two-Window Juggle", desc:"Open two windows, move focus between them with the arrow keys, then float the focused one.", steps:[
+        {combo:"Super + Enter", text:"Open a terminal"},
+        {combo:"Super + Shift + F", text:"Open the file manager"},
+        {combo:"Super + Arrow Keys", text:"Move focus to the other window (Super + an arrow key)"},
+        {combo:"Super + T", text:"Float the focused window"}
+      ]}
+    ];
+
+    /* ================= STATE + PERSISTENCE ================= */
+    var SAVE_KEY = "omarchy-shortcuts-game-v2";
+    function defaultState(){
+      return {
+        xp: 0, score: 0, streak: 0, bestStreak: 0,
+        answered: 0, correctTotal: 0, roundsDone: 0, combosNailed: 0, trapsRight: 0, performed: 0,
+        unlocked: 1, level: 1,
+        badges: {}, missionsDone: {},
+        catStats: {}, itemStats: {}, catsTouched: {}
+      };
+    }
+    var state = defaultState();
+    function save(){
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable — play on without saving */ }
+    }
+    function load(){
+      try {
+        var raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        var parsed = JSON.parse(raw);
+        var d = defaultState();
+        for (var key in d) { if (parsed[key] !== undefined) d[key] = parsed[key]; }
+        state = d;
+      } catch (e) { /* corrupted save — start fresh */ }
+    }
+
+    /* ================= HELPERS ================= */
+    function $(id){ return document.getElementById(id); }
+    function shuffle(arr){ var a = arr.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function keycaps(keys, big){
+      var parts = keys.split(" + ");
+      var html = "";
+      for (var i = 0; i < parts.length; i++){
+        if (i > 0) html += '<span class="plus">+</span>';
+        html += '<span class="keycap' + (big ? " big" : "") + '">' + esc(parts[i]) + '</span>';
+      }
+      return html;
+    }
+    function keycapsSm(keys){
+      var parts = keys.split(" + ");
+      var html = '<span class="keys-inline">';
+      for (var i = 0; i < parts.length; i++){
+        if (i > 0) html += '<span class="plus">+</span>';
+        html += '<span class="keycap sm">' + esc(parts[i]) + '</span>';
+      }
+      return html + '</span>';
+    }
+    function byKeys(k){ for (var i = 0; i < S.length; i++){ if (S[i].k === k) return S[i]; } return null; }
+    function quizPool(){ return S.filter(function(x){ return x.quiz !== false; }); }
+
+    var toastTimer = null;
+    function toast(title, sub){
+      var t = $("toast");
+      t.innerHTML = esc(title) + (sub ? '<span class="sub">' + esc(sub) + '</span>' : "");
+      t.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+    }
+    function earnBadge(id){
+      if (state.badges[id]) return;
+      state.badges[id] = true;
+      var b = null;
+      for (var i = 0; i < BADGES.length; i++) if (BADGES[i].id === id) b = BADGES[i];
+      if (b) toast("Badge earned: " + b.name, b.desc);
+      save(); renderBadges();
+    }
+
+    /* ============ COMBO NORMALISATION ============
+       A combo is {mods:{Super,Shift,Ctrl,Alt}, key:"Enter"}.
+       Canonical string sorts modifiers Ctrl, Alt, Shift, Super so that
+       "Super + Shift + Ctrl + A" and "Super + Ctrl + Shift + A" match. */
+    var MOD_ORDER = ["Ctrl","Alt","Shift","Super"];
+    function parseCombo(str){
+      var mods = {}, key = "";
+      var parts = String(str).split(" + ");
+      for (var i = 0; i < parts.length; i++){
+        var p = parts[i].trim();
+        if (p === "Super" || p === "Shift" || p === "Ctrl" || p === "Alt") mods[p] = true;
+        else key = p;
+      }
+      return {mods: mods, key: key};
+    }
+    function normKey(k){
+      if (k === "PrintScreen") return "Print Screen";
+      if (k === "Escape") return "Esc";
+      return k;
+    }
+    function canonical(combo){
+      var out = [];
+      for (var i = 0; i < MOD_ORDER.length; i++) if (combo.mods[MOD_ORDER[i]]) out.push(MOD_ORDER[i]);
+      out.push(normKey(combo.key));
+      return out.join("+");
+    }
+    function displayCombo(combo){
+      /* Show Super first, like the cheat sheet does */
+      var order = ["Super","Ctrl","Alt","Shift"];
+      var out = [];
+      for (var i = 0; i < order.length; i++) if (combo.mods[order[i]]) out.push(order[i]);
+      out.push(normKey(combo.key));
+      return out.join(" + ");
+    }
+    function sameMods(a, b){
+      var ak = Object.keys(a).sort().join(","), bk = Object.keys(b).sort().join(",");
+      return ak === bk;
+    }
+    function comboMatches(performed, targetStr){
+      var t = parseCombo(targetStr);
+      if (t.key === "Arrow Keys") return /^Arrow/.test(performed.key) && sameMods(performed.mods, t.mods);
+      if (t.key === "1–9") return /^[0-9]$/.test(performed.key) && sameMods(performed.mods, t.mods);
+      return canonical(performed) === canonical(t);
+    }
+    /* Map a performed combo to its cheat-sheet entry, for captions + stats */
+    var CANON_MAP = {};
+    (function(){
+      for (var i = 0; i < S.length; i++){
+        var item = S[i];
+        if (/–|\/|·/.test(item.k)) continue; /* pattern / hardware rows handled separately */
+        CANON_MAP[canonical(parseCombo(item.k))] = item;
+      }
+    })();
+    function lookupItem(combo){
+      var direct = CANON_MAP[canonical(combo)];
+      if (direct) return direct;
+      if (/^Arrow/.test(combo.key)){
+        if (combo.mods.Super && combo.mods.Alt) return byKeys("Super + Alt + Arrow Keys");
+        if (combo.mods.Super && combo.mods.Shift) return byKeys("Super + Shift + Arrow Keys");
+        if (combo.mods.Super) return byKeys("Super + Arrow Keys");
+        return null;
+      }
+      if (/^[0-9]$/.test(combo.key)){
+        var mods = combo.mods;
+        if (mods.Super && mods.Shift && mods.Alt) return byKeys("Super + Shift + Alt + 1–9");
+        if (mods.Super && mods.Shift) return byKeys("Super + Shift + 1–9");
+        if (mods.Super && !mods.Ctrl && !mods.Alt) return byKeys("Super + 1–9");
+      }
+      return null;
+    }
+
+    /* ================= SIMULATED DESKTOP ================= */
+    var APP_INFO = {
+      terminal: {title:"Terminal", body:'<span class="prompt-line">david@omarchy ~ $</span> fastfetch<br>OS: Omarchy (Hyprland) · Shell: bash<br><span class="prompt-line">david@omarchy ~ $</span> <span class="term-echo"></span>'},
+      browser: {title:"Browser — Chromium", body:'<div class="addr">omarchylinux.org</div><h4>Omarchy</h4>Beautiful, modern, opinionated Linux — set up with a single command.'},
+      files: {title:"Files", body:"<h4>Home</h4><ul><li>Documents</li><li>Downloads</li><li>Pictures</li><li>Projects</li></ul>"},
+      editor: {title:"Editor", body:"notes.md<br><br># Shortcut practice<br>Super is the main modifier.<br>Windows tile; workspaces hold them."},
+      music: {title:"Music — Spotify", body:"<h4>Now playing</h4>Focus Mix — Lo-fi Beats<br>▶ Playing"},
+      generic: {title:"App", body:""}
+    };
+    function appForCombo(combo, item){
+      var c = canonical(combo);
+      var map = {
+        "Super+Enter":"terminal", "Ctrl+Alt+Super+Enter":"terminal",
+        "Shift+Super+Enter":"browser", "Shift+Super+B":"browser",
+        "Alt+Shift+Super+B":"browser",
+        "Shift+Super+F":"files", "Alt+Shift+Super+F":"files",
+        "Shift+Super+N":"editor", "Shift+Super+W":"editor",
+        "Shift+Super+M":"music", "Alt+Shift+Super+M":"music"
+      };
+      return map[c] || "generic";
+    }
+    function appTitleFor(combo, item){
+      if (!item) return "App";
+      var a = item.a.replace(/^Open (the |a )?/i, "").replace(/^Show /i, "");
+      return a.charAt(0).toUpperCase() + a.slice(1);
+    }
+
+    var uidCounter = 1;
+    function makeWindow(app, title){
+      return {uid: uidCounter++, app: app, title: title || (APP_INFO[app] ? APP_INFO[app].title : "App"), fs:false, fullwidth:false, floating:false, ghost:false, grouped:false, pseudo:false};
+    }
+
+    function Sim(rootEl){
+      this.root = rootEl;
+      this.el = rootEl.querySelector(".sim");
+      this.topbar = rootEl.querySelector(".topbar");
+      this.pillsEl = rootEl.querySelector(".ws-pills");
+      this.titleEl = rootEl.querySelector(".tb-title");
+      this.noteEl = rootEl.querySelector(".tb-note");
+      this.clockEl = rootEl.querySelector(".tb-clock");
+      this.area = rootEl.querySelector(".winarea");
+      this.flashEl = rootEl.querySelector(".flash");
+      this.captionEl = rootEl.querySelector(".caption");
+      this.kbEl = rootEl.querySelector(".kb");
+      this.onCombo = null;      /* set by the host mode */
+      this.inputLocked = false; /* true while a demo is playing */
+      this.reset();
+      this.buildKeyboard();
+      this.demoKeysEl = rootEl.querySelector(".demo-keys");
+      this.modStripEl = rootEl.querySelector(".modstrip");
+      this.physHeld = {};
+      this.wireModStrip();
+      this.tickClock();
+      var self = this;
+      this.clockTimer = setInterval(function(){ self.tickClock(); }, 20000);
+    }
+    Sim.prototype.tickClock = function(){
+      var d = new Date();
+      var hh = d.getHours(), mm = d.getMinutes();
+      this.clockEl.textContent = (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+    };
+    Sim.prototype.reset = function(){
+      this.ws = 1; this.prevWs = 1;
+      this.wins = {}; for (var i = 1; i <= 9; i++) this.wins[i] = [];
+      this.focusUid = {}; /* ws -> uid */
+      this.overlay = null;  /* 'omarchy' | 'apps' | 'system' | 'keys' | 'clipboard' | 'capture' | panel title */
+      this.panelTitle = "";
+      this.barVisible = true;
+      this.night = false;
+      this.gaps = true;
+      this.note = null;
+      this.clipboard = "";
+      this.scratch = [];
+      this.recording = false;
+      this.latched = {};
+      this.render();
+      this.setCaption("", "");
+    };
+    Sim.prototype.focusedWin = function(){
+      var list = this.wins[this.ws];
+      for (var i = 0; i < list.length; i++) if (list[i].uid === this.focusUid[this.ws]) return list[i];
+      return list.length ? list[list.length - 1] : null;
+    };
+    Sim.prototype.openWindow = function(app, title){
+      var w = makeWindow(app, title);
+      this.wins[this.ws].push(w);
+      this.focusUid[this.ws] = w.uid;
+      this.overlay = null;
+      this.render();
+      return w;
+    };
+    Sim.prototype.closeFocused = function(){
+      var w = this.focusedWin();
+      if (!w) return null;
+      var list = this.wins[this.ws];
+      var idx = list.indexOf(w);
+      list.splice(idx, 1);
+      var next = list[Math.min(idx, list.length - 1)];
+      this.focusUid[this.ws] = next ? next.uid : null;
+      this.render();
+      return w;
+    };
+    Sim.prototype.switchWs = function(n){
+      if (n < 1 || n > 9 || n === this.ws) { this.render(); return; }
+      this.prevWs = this.ws; this.ws = n; this.overlay = null;
+      this.render();
+    };
+    Sim.prototype.moveFocusedTo = function(n, follow){
+      var w = this.focusedWin();
+      if (!w || n === this.ws) return false;
+      var list = this.wins[this.ws];
+      list.splice(list.indexOf(w), 1);
+      this.wins[n].push(w);
+      var rest = this.wins[this.ws];
+      this.focusUid[this.ws] = rest.length ? rest[rest.length - 1].uid : null;
+      this.focusUid[n] = w.uid;
+      if (follow) { this.prevWs = this.ws; this.ws = n; }
+      this.overlay = null;
+      this.render();
+      return true;
+    };
+    Sim.prototype.setCaption = function(html, kind){
+      this.captionEl.className = "caption" + (kind ? " " + kind : "");
+      this.captionEl.innerHTML = html || "The desktop is ready. Perform a shortcut and watch what happens.";
+    };
+    Sim.prototype.notify = function(title, text){
+      this.note = {title: title, text: text};
+      this.render();
+    };
+    Sim.prototype.render = function(){
+      var self = this;
+      /* top bar */
+      this.topbar.classList.toggle("hidden-bar", !this.barVisible);
+      var pills = "";
+      for (var i = 1; i <= 9; i++){
+        pills += '<button type="button" class="ws-pill' + (i === this.ws ? " on" : "") + (this.wins[i].length ? " haswin" : "") + '" data-ws="' + i + '" aria-label="Workspace ' + i + '">' + i + '</button>';
+      }
+      this.pillsEl.innerHTML = pills;
+      var pillBtns = this.pillsEl.querySelectorAll(".ws-pill");
+      for (var p = 0; p < pillBtns.length; p++){
+        pillBtns[p].addEventListener("click", function(){ self.switchWs(parseInt(this.getAttribute("data-ws"), 10)); });
+      }
+      var fw = this.focusedWin();
+      this.titleEl.textContent = fw ? fw.title : "Workspace " + this.ws;
+      this.noteEl.textContent = this.recording ? "● REC" : "";
+      this.el.classList.toggle("night", this.night);
+      this.area.classList.toggle("gaps-off", !this.gaps);
+      /* windows */
+      var list = this.wins[this.ws];
+      var fuid = fw ? fw.uid : null;
+      var html = "";
+      if (!list.length && !this.overlay){
+        html = '<div class="empty-ws"><span class="big">Workspace ' + this.ws + ' is empty</span>Open something — try Super + Enter for a terminal.</div>';
+      }
+      for (var j = 0; j < list.length; j++){
+        var w = list[j];
+        var info = APP_INFO[w.app] || APP_INFO.generic;
+        var tags = [];
+        if (w.fs) tags.push("full screen");
+        if (w.floating) tags.push("floating");
+        if (w.pseudo) tags.push("pseudo");
+        if (w.grouped) tags.push("grouped");
+        html += '<div class="win' + (w.uid === fuid ? " focused" : "") + (w.fs ? " full" : "") + (w.fullwidth && !w.fs ? " fullwidth" : "") + (w.floating && !w.fs ? " floating" : "") + (w.ghost ? " ghost" : "") + '" data-uid="' + w.uid + '">' +
+          '<div class="win-head"><span class="dotty"></span><span>' + esc(w.title) + '</span>' + (tags.length ? '<span class="tags">' + esc(tags.join(" · ")) + '</span>' : "") + '</div>' +
+          '<div class="win-body' + (w.app === "terminal" || w.app === "editor" ? " mono" : "") + '">' + (w.app === "generic" ? "<h4>" + esc(w.title) + "</h4>The " + esc(w.title) + " window is open on workspace " + this.ws + "." : info.body) + '</div></div>';
+      }
+      /* overlay menus */
+      if (this.overlay){
+        html += '<div class="sim-overlay"><div class="menu-panel">' + this.overlayHtml() + '</div></div>';
+      }
+      if (this.note){
+        html += '<div class="sim-note"><strong>' + esc(this.note.title) + '</strong>' + esc(this.note.text) + '</div>';
+      }
+      this.area.innerHTML = html;
+      var wins = this.area.querySelectorAll(".win");
+      for (var q = 0; q < wins.length; q++){
+        wins[q].addEventListener("click", function(){
+          self.focusUid[self.ws] = parseInt(this.getAttribute("data-uid"), 10);
+          self.render();
+        });
+      }
+    };
+    Sim.prototype.overlayHtml = function(){
+      if (this.overlay === "omarchy"){
+        return '<h4>Omarchy Menu</h4><p class="mp-sub">The main menu — apps, settings, system.</p>' +
+          '<div class="menu-item"><span>Apps</span><span class="mk">Super + Alt + Space</span></div>' +
+          '<div class="menu-item"><span>Keybindings</span><span class="mk">Super + K</span></div>' +
+          '<div class="menu-item"><span>System</span><span class="mk">Super + Esc</span></div>' +
+          '<div class="menu-item"><span>Lock</span><span class="mk">Super + Ctrl + L</span></div>' +
+          '<p class="mp-sub" style="margin:10px 0 0;">Press Esc to close.</p>';
+      }
+      if (this.overlay === "apps"){
+        return '<h4>Apps</h4><input class="menu-search" type="text" placeholder="Search apps…" aria-label="Search apps" />' +
+          '<div class="menu-item"><span>Terminal</span><span class="mk">Super + Enter</span></div>' +
+          '<div class="menu-item"><span>Browser</span><span class="mk">Super + Shift + Enter</span></div>' +
+          '<div class="menu-item"><span>Files</span><span class="mk">Super + Shift + F</span></div>' +
+          '<div class="menu-item"><span>Editor</span><span class="mk">Super + Shift + N</span></div>' +
+          '<div class="menu-item"><span>Music</span><span class="mk">Super + Shift + M</span></div>' +
+          '<p class="mp-sub" style="margin:10px 0 0;">Press Esc to close.</p>';
+      }
+      if (this.overlay === "system"){
+        return '<h4>System</h4><p class="mp-sub">Power and session controls.</p>' +
+          '<div class="menu-item"><span>Lock</span><span class="mk">Super + Ctrl + L</span></div>' +
+          '<div class="menu-item"><span>Suspend</span><span class="mk"></span></div>' +
+          '<div class="menu-item"><span>Restart</span><span class="mk"></span></div>' +
+          '<div class="menu-item"><span>Shut down</span><span class="mk"></span></div>' +
+          '<p class="mp-sub" style="margin:10px 0 0;">Press Esc to close.</p>';
+      }
+      if (this.overlay === "keys"){
+        var rows = "";
+        var show = S.filter(function(x){ return x.quiz !== false; }).slice(0, 14);
+        for (var i = 0; i < show.length; i++) rows += '<div class="menu-item"><span>' + esc(show[i].a) + '</span><span class="mk">' + esc(show[i].k) + '</span></div>';
+        return '<h4>Keybindings</h4><input class="menu-search" type="text" placeholder="Search keybindings…" aria-label="Search keybindings" />' + rows +
+          '<p class="mp-sub" style="margin:10px 0 0;">…and the rest of the 228 defaults. Press Esc to close.</p>';
+      }
+      if (this.overlay === "clipboard"){
+        return '<h4>Clipboard Manager</h4><p class="mp-sub">Recent clipboard history.</p>' +
+          '<div class="menu-item"><span>' + esc(this.clipboard || "david@omarchy: ~") + '</span><span class="mk">just now</span></div>' +
+          '<div class="menu-item"><span>omarchylinux.org/reference/keybindings</span><span class="mk">2 min ago</span></div>' +
+          '<div class="menu-item"><span>Super + Shift + 3</span><span class="mk">9 min ago</span></div>' +
+          '<p class="mp-sub" style="margin:10px 0 0;">Press Esc to close.</p>';
+      }
+      if (this.overlay === "capture"){
+        return '<h4>Capture</h4><p class="mp-sub">Screenshots and recording.</p>' +
+          '<div class="menu-item"><span>Screenshot</span><span class="mk">PrtSc</span></div>' +
+          '<div class="menu-item"><span>Screen recording</span><span class="mk">Alt + PrtSc</span></div>' +
+          '<div class="menu-item"><span>Colour picker</span><span class="mk">Super + PrtSc</span></div>' +
+          '<p class="mp-sub" style="margin:10px 0 0;">Press Esc to close.</p>';
+      }
+      /* generic settings panel */
+      return '<h4>' + esc(this.panelTitle || "Panel") + '</h4><p class="mp-sub">This panel opened on the desktop.</p>' +
+        '<div class="menu-item"><span>Status</span><span class="mk">On</span></div>' +
+        '<div class="menu-item"><span>Press Esc to close</span><span class="mk">Esc</span></div>';
+    };
+
+    /* ---- The effect engine: what each shortcut visibly does ---- */
+    Sim.prototype.perform = function(combo){
+      var item = lookupItem(combo);
+      var c = canonical(combo);
+      var key = combo.key, mods = combo.mods;
+      var self = this;
+      function cap(text, kind){ self.setCaption('<span class="cap-keys">' + esc(displayCombo(combo)) + '</span>' + text, kind || ""); }
+      function done(text, kind){ cap(text, kind); return item; }
+
+      /* Esc closes overlays */
+      if (key === "Escape" && !mods.Super && !mods.Shift && !mods.Ctrl && !mods.Alt){
+        if (this.overlay){ this.overlay = null; this.render(); return done("Menu closed. Esc backs out of menus and panels."); }
+        return done("Nothing to close — no menu is open.");
+      }
+      if (key === "F9" && Object.keys(mods).length === 0){
+        this.notify("Dictation", "Push-to-talk dictation toggled.");
+        return done("<strong>Dictation toggled.</strong> F9 is push-to-talk on Omarchy.");
+      }
+      /* Workspace numbers */
+      if (/^[0-9]$/.test(key) && mods.Super){
+        var n = key === "0" ? 10 : parseInt(key, 10);
+        if (n > 9){ cap("<strong>Workspace 10</strong> exists in Omarchy (Super + 0) — this simulator keeps workspaces 1–9."); return item; }
+        if (mods.Shift && mods.Alt){
+          if (this.moveFocusedTo(n, false)) return done("<strong>Window sent to workspace " + n + "</strong> — and you stayed here. The Shift + Alt variant moves the window without following it.");
+          return done("No focused window to move. Open a window first, then try again.");
+        }
+        if (mods.Shift){
+          if (this.moveFocusedTo(n, true)) return done("<strong>Window moved to workspace " + n + "</strong>, and you followed it there. Super + Shift + number = take the window with you.");
+          return done("No focused window to move. Open a window first, then try again.");
+        }
+        if (!mods.Ctrl && !mods.Alt){
+          var from = this.ws;
+          this.switchWs(n);
+          return done(n === from ? "You're already on workspace " + n + "." : "<strong>Workspace " + n + ".</strong> Super + a number jumps straight to that workspace — no cycling through the ones in between.");
+        }
+      }
+      /* Tab workspace cycling */
+      if (key === "Tab"){
+        if (mods.Super && mods.Ctrl){ var p = this.prevWs; this.switchWs(p); return done("<strong>Back to workspace " + p + "</strong> — Super + Ctrl + Tab returns to the previous workspace."); }
+        if (mods.Super && mods.Shift){ this.switchWs(this.ws === 1 ? 9 : this.ws - 1); return done("<strong>Workspace " + this.ws + "</strong> — Super + Shift + Tab steps backwards."); }
+        if (mods.Super){ this.switchWs(this.ws === 9 ? 1 : this.ws + 1); return done("<strong>Workspace " + this.ws + "</strong> — Super + Tab steps to the next workspace."); }
+        if (mods.Alt){
+          var list = this.wins[this.ws];
+          if (list.length > 1){
+            var idx = 0; for (var i = 0; i < list.length; i++) if (list[i].uid === (this.focusedWin() || {}).uid) idx = i;
+            var nxt = list[(idx + (mods.Shift ? list.length - 1 : 1)) % list.length];
+            this.focusUid[this.ws] = nxt.uid; this.render();
+            return done("<strong>Focus moved to " + esc(nxt.title) + ".</strong> Alt + Tab cycles windows on this workspace.");
+          }
+          return done("Only one window here — Alt + Tab has nothing to cycle to.");
+        }
+        if (mods.Ctrl && mods.Alt) return done("<strong>Next monitor focused.</strong> Ctrl + Alt + Tab moves focus between monitors (this simulator has one).");
+      }
+      /* Arrows */
+      if (/^Arrow/.test(key)){
+        var dir = key.replace("Arrow", "");
+        var wins = this.wins[this.ws];
+        if (mods.Super && mods.Alt){
+          return done("<strong>Window moved into a group</strong> towards the " + dir.toLowerCase() + ". Groups stack windows like tabs.");
+        }
+        if (mods.Super && mods.Shift){
+          if (wins.length > 1){
+            var fi = 0; for (var s = 0; s < wins.length; s++) if (wins[s].uid === (this.focusedWin() || {}).uid) fi = s;
+            var si = (dir === "Left" || dir === "Up") ? (fi + wins.length - 1) % wins.length : (fi + 1) % wins.length;
+            var tmp = wins[fi]; wins[fi] = wins[si]; wins[si] = tmp; this.render();
+            return done("<strong>Windows swapped.</strong> Super + Shift + arrow swaps the focused window with its neighbour.");
+          }
+          return done("You need two windows on this workspace to swap them.");
+        }
+        if (mods.Super){
+          if (wins.length > 1){
+            var ci = 0; for (var f = 0; f < wins.length; f++) if (wins[f].uid === (this.focusedWin() || {}).uid) ci = f;
+            var ni = (dir === "Left" || dir === "Up") ? (ci + wins.length - 1) % wins.length : (ci + 1) % wins.length;
+            this.focusUid[this.ws] = wins[ni].uid; this.render();
+            return done("<strong>Focus moved to " + esc(wins[ni].title) + ".</strong> Super + arrow keys walk focus around the tiling — the teal outline shows the focused window.");
+          }
+          return done(wins.length ? "Only one window here, so focus stays on " + esc(wins[0].title) + "." : "No windows on this workspace yet — open one first (Super + Enter).");
+        }
+      }
+      /* Screenshot family */
+      if (key === "PrintScreen" || key === "PrtSc"){
+        if (mods.Super && mods.Ctrl){ this.notify("OCR", "Text extracted from the screenshot."); return done("<strong>Text extracted (OCR).</strong> Super + Ctrl + PrtSc pulls the text out of a screenshot."); }
+        if (mods.Super){ this.notify("Colour picker", "Picked colour: #2dd4a8 — copied to the clipboard."); return done("<strong>Colour picker.</strong> Super + PrtSc samples any pixel on screen — it picked the teal accent, #2dd4a8."); }
+        if (mods.Alt){ this.recording = !this.recording; this.render(); return done(this.recording ? "<strong>Recording started</strong> — see the ● REC indicator in the top bar. Alt + PrtSc again stops it." : "<strong>Recording stopped</strong> and saved to Videos."); }
+        this.flashEl.classList.remove("go"); void this.flashEl.offsetWidth; this.flashEl.classList.add("go");
+        this.notify("Screenshot", "Saved to Pictures/Screenshots.");
+        return done("<strong>Screenshot taken!</strong> That flash was the capture. PrtSc grabs the whole screen and saves it to Pictures.");
+      }
+      /* Menus and viewers */
+      if (c === "Super+Space"){ this.overlay = this.overlay === "omarchy" ? null : "omarchy"; this.render(); return done(this.overlay ? "<strong>Omarchy menu open.</strong> This is the front door: apps, settings and system controls in one place." : "Omarchy menu closed."); }
+      if (c === "Alt+Super+Space"){ this.overlay = this.overlay === "apps" ? null : "apps"; this.render(); return done("<strong>Apps menu open.</strong> Super + Alt + Space is the app launcher — start typing to filter. Note how close it is to Super + Space, the Omarchy menu."); }
+      if (c === "Super+Esc"){ this.overlay = "system"; this.render(); return done("<strong>System menu open.</strong> Lock, suspend, restart and shut down live here."); }
+      if (c === "Super+K"){ this.overlay = "keys"; this.render(); return done("<strong>Keybinding viewer open.</strong> On real Omarchy, Super + K shows every binding, searchable — the same list as this game's cheat sheet."); }
+      if (c === "Alt+Super+K" || c === "Ctrl+Super+K"){ this.overlay = "keys"; this.render(); return done("<strong>" + (c === "Alt+Super+K" ? "Tmux" : "Herdr") + " keybindings.</strong> The Alt / Ctrl variants of Super + K show the terminal tools' own bindings."); }
+      if (c === "Ctrl+Super+V"){ this.overlay = "clipboard"; this.render(); return done("<strong>Clipboard manager open.</strong> Everything you've copied, ready to re-paste."); }
+      if (c === "Ctrl+Super+C"){ this.overlay = "capture"; this.render(); return done("<strong>Capture menu open.</strong> Screenshots, recording and the colour picker, gathered in one menu."); }
+      if (c === "Shift+Super+Space"){ this.barVisible = !this.barVisible; this.render(); return done(this.barVisible ? "<strong>Top bar shown.</strong>" : "<strong>Top bar hidden.</strong> Super + Shift + Space toggles the bar for a cleaner screen."); }
+      if (c === "Ctrl+Super+Space"){ this.notify("Backgrounds", "Wallpaper switcher opened."); return done("<strong>Background switcher.</strong> Super + Ctrl + Space cycles Omarchy's wallpapers."); }
+      if (c === "Ctrl+Shift+Super+Space"){ this.notify("Themes", "Theme menu opened."); return done("<strong>Theme menu.</strong> Super + Shift + Ctrl + Space restyles the whole desktop."); }
+      /* Opening apps */
+      var appOpenCombos = ["Super+Enter","Shift+Super+Enter","Shift+Super+B","Alt+Shift+Super+B","Shift+Super+F","Alt+Shift+Super+F","Shift+Super+N","Alt+Super+Enter","Ctrl+Super+Enter","Shift+Super+M","Alt+Shift+Super+M","Shift+Super+D","Shift+Super+G","Shift+Super+O","Shift+Super+W","Shift+Super+/","Shift+Super+A","Alt+Shift+Super+A","Shift+Super+C","Shift+Super+E","Alt+Shift+Super+E","Shift+Super+Y","Alt+Shift+Super+G","Ctrl+Shift+Super+G","Shift+Super+P","Shift+Super+S","Shift+Super+X","Alt+Shift+Super+X","Ctrl+Shift+Super+A"];
+      if (appOpenCombos.indexOf(c) >= 0 && item){
+        var app = appForCombo(combo, item);
+        var w = this.openWindow(app, app === "generic" ? appTitleFor(combo, item) : undefined);
+        return done("<strong>" + esc(item.a) + ".</strong> A new " + esc(w.title) + " window tiled onto workspace " + this.ws + ". Notice the pattern: Super + Shift + a letter launches apps.");
+      }
+      /* Window controls */
+      if (c === "Super+W"){
+        var closed = this.closeFocused();
+        return done(closed ? "<strong>Closed " + esc(closed.title) + ".</strong> Super + W closes the focused window — the one with the teal outline." : "Nothing to close — this workspace has no windows.");
+      }
+      if (c === "Ctrl+Alt+Delete"){
+        var count = 0; for (var wn = 1; wn <= 9; wn++){ count += this.wins[wn].length; this.wins[wn] = []; }
+        this.render();
+        return done("<strong>All " + count + " windows closed.</strong> Ctrl + Alt + Delete is the nuclear option.");
+      }
+      if (c === "Super+F" || c === "Ctrl+Super+F" || c === "Alt+Super+F"){
+        var fw2 = this.focusedWin();
+        if (!fw2) return done("No window to resize — open one first.");
+        if (c === "Super+F"){ fw2.fs = !fw2.fs; fw2.fullwidth = false; this.render(); return done(fw2.fs ? "<strong>Full screen.</strong> The window now owns the whole display. Super + F again brings the tiling back." : "<strong>Back to tiling.</strong> Full screen off."); }
+        if (c === "Ctrl+Super+F"){ fw2.fs = !fw2.fs; this.render(); return done("<strong>Tiled full screen.</strong> Like full screen, but it stays inside the tiling layout."); }
+        fw2.fullwidth = !fw2.fullwidth; fw2.fs = false; this.render();
+        return done(fw2.fullwidth ? "<strong>Full width.</strong> Super + Alt + F stretches the window across the screen but keeps its height — the Alt variant of Super + F." : "<strong>Normal width restored.</strong>");
+      }
+      if (c === "Super+T"){
+        var fw3 = this.focusedWin();
+        if (!fw3) return done("No window to float — open one first.");
+        fw3.floating = !fw3.floating; this.render();
+        return done(fw3.floating ? "<strong>Floating.</strong> The window lifted out of the tiling and now hovers — drag it anywhere. Super + T again drops it back into the tiles." : "<strong>Back in the tiling.</strong>");
+      }
+      if (c === "Super+O"){
+        var fw4 = this.focusedWin();
+        if (!fw4) return done("No window to pop out — open one first.");
+        fw4.floating = true; this.render();
+        return done("<strong>Popped out.</strong> The window floats and stays pinned on top of the tiling.");
+      }
+      if (c === "Super+J"){ return done("<strong>Split toggled.</strong> Super + J flips the focused window's split between side-by-side and stacked."); }
+      if (c === "Super+P"){ var fw5 = this.focusedWin(); if (fw5){ fw5.pseudo = !fw5.pseudo; this.render(); } return done("<strong>Pseudo window.</strong> The window keeps its own size inside its tile instead of stretching."); }
+      if (c === "Super+G"){ var fw6 = this.focusedWin(); if (fw6){ fw6.grouped = !fw6.grouped; this.render(); } return done("<strong>Grouping toggled.</strong> Grouped windows stack in one tile like browser tabs."); }
+      if (c === "Alt+Super+G"){ return done("<strong>Window left its group.</strong> Super + Alt + G pulls a window out of a group."); }
+      if (c === "Super+L"){ this.area.style.flexDirection = this.area.style.flexDirection === "column" ? "" : "column"; return done("<strong>Workspace layout toggled.</strong> Super + L switches the tiling direction for this workspace."); }
+      if (c === "Super+S"){
+        if (this.scratch.length){ var sw = this.scratch.pop(); this.wins[this.ws].push(sw); this.focusUid[this.ws] = sw.uid; this.render(); return done("<strong>Scratchpad shown.</strong> " + esc(sw.title) + " is back."); }
+        return done("<strong>Scratchpad toggled.</strong> It's empty — Super + Alt + S parks the focused window there.");
+      }
+      if (c === "Alt+Super+S"){
+        var fw7 = this.focusedWin();
+        if (fw7){ this.closeFocusedSilent(fw7); this.scratch.push(fw7); this.render(); return done("<strong>Sent to the scratchpad.</strong> Super + S brings it back when you need it."); }
+        return done("No window to park in the scratchpad.");
+      }
+      if (c === "Super+=" || c === "Super+-" || c === "Shift+Super+=" || c === "Shift+Super+-"){
+        return done("<strong>Window resized.</strong> Super + = / − grows and shrinks the focused window a step at a time (Shift does height).");
+      }
+      if (c === "Super+/" || c === "Alt+Super+/"){ return done("<strong>Monitor scaling " + (c === "Super+/" ? "up" : "down") + ".</strong> Super + / steps the display scale."); }
+      if (c === "Super+Backspace"){ var fw8 = this.focusedWin(); if (fw8){ fw8.ghost = !fw8.ghost; this.render(); } return done("<strong>Transparency toggled</strong> on the focused window."); }
+      if (c === "Shift+Super+Backspace"){ this.gaps = !this.gaps; this.render(); return done(this.gaps ? "<strong>Window gaps on.</strong>" : "<strong>Window gaps off</strong> — windows now sit flush against each other."); }
+      if (c === "Ctrl+Super+Backspace"){ return done("<strong>Square aspect toggled.</strong> The window is locked to a 1:1 shape."); }
+      /* Clipboard */
+      if (c === "Super+C"){ this.clipboard = "david@omarchy: ~"; var e1 = this.el.querySelector(".term-echo"); if (e1) e1.textContent = ""; return done("<strong>Copied.</strong> Super + C is universal copy — it works the same in every app."); }
+      if (c === "Super+V"){ var e2 = this.el.querySelector(".term-echo"); if (e2) e2.textContent = this.clipboard || "david@omarchy: ~"; return done("<strong>Pasted</strong> “" + esc(this.clipboard || "david@omarchy: ~") + "”. Super + V is universal paste."); }
+      if (c === "Super+X"){ this.clipboard = "david@omarchy: ~"; return done("<strong>Cut.</strong> Super + X copies the selection and removes it."); }
+      /* Notifications */
+      if (c === "Super+,"){ this.note = null; this.render(); return done("<strong>Last notification dismissed.</strong>"); }
+      if (c === "Shift+Super+,"){ this.note = null; this.render(); return done("<strong>All notifications dismissed.</strong>"); }
+      if (c === "Ctrl+Super+,"){ return done("<strong>Notification silencing toggled.</strong> Do-not-disturb, Omarchy style."); }
+      if (c === "Alt+Super+,"){ return done("<strong>Last notification invoked</strong> — as if you'd clicked it."); }
+      /* System controls: Super + Ctrl + letter */
+      if (mods.Super && mods.Ctrl && !mods.Shift && !mods.Alt){
+        var panels = {B:"Bluetooth", W:"Network / Wi-Fi", A:"Audio", P:"Power", D:"Display", T:"Activity (btop)", Q:"Calculator", E:"Emoji picker", R:"Reminders"};
+        if (key === "N"){ this.night = !this.night; this.render(); return done(this.night ? "<strong>Night light on.</strong> The screen warms up — easier on the eyes at night. (See the amber tint over the desktop.)" : "<strong>Night light off.</strong>"); }
+        if (key === "L"){ this.overlay = "system"; this.render(); return done("<strong>System locked.</strong> (Simulated — on real Omarchy you'd be at the lock screen now.)"); }
+        if (key === "I"){ return done("<strong>Idle locking toggled.</strong> Controls whether the system locks when you step away."); }
+        if (key === "Z"){ return done("<strong>Zoomed in.</strong> Super + Ctrl + Z magnifies the screen; Super + Ctrl + Alt + Z resets it."); }
+        if (key === "S"){ return done("<strong>Share sheet opened.</strong>"); }
+        if (key === "."){ return done("<strong>Transcode opened.</strong> Converts media files between formats."); }
+        if (key === "X"){ return done("<strong>Dictation toggled.</strong>"); }
+        if (panels[key]){ this.overlay = "panel"; this.panelTitle = panels[key]; this.render(); return done("<strong>" + panels[key] + " opened.</strong> The Super + Ctrl family is system controls — settings and status, not apps."); }
+      }
+      if (c === "Ctrl+Alt+Super+Z"){ return done("<strong>Zoom reset.</strong> Back to 100%."); }
+      if (c === "Ctrl+Alt+Super+R" || c === "Ctrl+Alt+Super+T" || c === "Ctrl+Alt+Super+B" || c === "Ctrl+Alt+Super+W"){
+        var labels = {"Ctrl+Alt+Super+R":"Reminders", "Ctrl+Alt+Super+T":"The time", "Ctrl+Alt+Super+B":"Battery: 84% remaining", "Ctrl+Alt+Super+W":"Weather widget"};
+        this.notify("Status", labels[c]);
+        return done("<strong>" + labels[c] + ".</strong> Super + Ctrl + Alt shows quick status readouts.");
+      }
+      if (c === "Ctrl+Super+Delete"){ return done("<strong>Laptop display toggled.</strong> Handy when docked to an external monitor."); }
+      /* Known binding without a dedicated visual */
+      if (item){
+        this.notify(item.a, "That shortcut fired on the simulated desktop.");
+        return done("<strong>" + esc(item.a) + ".</strong> That binding fired — on real Omarchy it does exactly this.");
+      }
+      cap("<strong>Nothing happened.</strong> That combination isn't an Omarchy default binding. Check the cheat sheet — or try Super + K to see them all.", "bad");
+      return null;
+    };
+    Sim.prototype.closeFocusedSilent = function(w){
+      var list = this.wins[this.ws];
+      var idx = list.indexOf(w);
+      if (idx >= 0) list.splice(idx, 1);
+      var next = list[Math.min(idx, list.length - 1)];
+      this.focusUid[this.ws] = next ? next.uid : null;
+    };
+
+    /* ---- Physical-keyboard strip + animated demo keycaps ---- */
+    Sim.prototype.wireModStrip = function(){
+      var self = this;
+      if (!this.modStripEl) return;
+      var tog = this.root.querySelector(".kb-toggle");
+      if (tog) tog.addEventListener("click", function(){
+        var open = self.kbEl.classList.toggle("open");
+        self.root.classList.toggle("kb-open", open);
+        tog.setAttribute("aria-expanded", open ? "true" : "false");
+        tog.textContent = open ? "Hide on-screen keyboard" : "On-screen keyboard";
+      });
+      this.updateModStrip();
+    };
+    Sim.prototype.updateModStrip = function(){
+      if (!this.modStripEl) return;
+      var self = this;
+      var pills = this.modStripEl.querySelectorAll(".mod-pill");
+      pills.forEach(function(p){
+        var m = p.getAttribute("data-pill");
+        var on = !!(self.latched[m] || self.physHeld[m]);
+        p.classList.toggle("on", on);
+      });
+    };
+    Sim.prototype.syncPhysMods = function(e){
+      if (e.getModifierState){
+        this.physHeld.Shift = e.getModifierState("Shift");
+        this.physHeld.Ctrl = e.getModifierState("Control");
+        this.physHeld.Alt = e.getModifierState("Alt");
+        this.physHeld.Super = e.getModifierState("Meta");
+      } else {
+        this.physHeld.Shift = !!e.shiftKey;
+        this.physHeld.Ctrl = !!e.ctrlKey;
+        this.physHeld.Alt = !!e.altKey;
+        this.physHeld.Super = !!e.metaKey;
+      }
+      this.updateModStrip();
+    };
+    Sim.prototype.showDemoKey = function(label, final){
+      if (!this.demoKeysEl) return;
+      if (final){
+        var chips = this.demoKeysEl.querySelectorAll(".demo-key");
+        for (var i = 0; i < chips.length; i++) chips[i].classList.add("pressed");
+        var el = this.demoKeysEl;
+        setTimeout(function(){ el.innerHTML = ""; }, 780);
+        return;
+      }
+      var chip = document.createElement("span");
+      chip.className = "demo-key";
+      chip.textContent = label;
+      this.demoKeysEl.appendChild(chip);
+    };
+    Sim.prototype.clearDemoKeys = function(){ if (this.demoKeysEl) this.demoKeysEl.innerHTML = ""; };
+    Sim.prototype.flashComboDemo = function(comboStr){
+      var self = this;
+      this.clearDemoKeys();
+      var parts = comboStr.split(" + ");
+      parts.forEach(function(p, i){
+        setTimeout(function(){
+          self.showDemoKey(p === "Super" ? "\u229e Super" : p, false);
+          if (i === parts.length - 1) setTimeout(function(){ self.showDemoKey("", true); }, 480);
+        }, i * 230);
+      });
+    };
+
+    /* ---- On-screen keyboard (fallback only) ---- */
+    var KB_ROWS = [
+      [{k:"Escape", label:"Esc", w:"w14"}, {k:"1"}, {k:"2"}, {k:"3"}, {k:"4"}, {k:"5"}, {k:"6"}, {k:"7"}, {k:"8"}, {k:"9"}, {k:"0"}, {k:"-", label:"−"}, {k:"=", label:"="}, {k:"Backspace", label:"⌫ Backspace", w:"w18"}],
+      [{k:"Tab", w:"w14"}, {k:"Q"}, {k:"W"}, {k:"E"}, {k:"R"}, {k:"T"}, {k:"Y"}, {k:"U"}, {k:"I"}, {k:"O"}, {k:"P"}, {k:"/", label:"/"}],
+      [{k:"A"}, {k:"S"}, {k:"D"}, {k:"F"}, {k:"G"}, {k:"H"}, {k:"J"}, {k:"K"}, {k:"L"}, {k:",", label:","}, {k:".", label:"."}, {k:"Enter", label:"↵ Enter", w:"w22"}],
+      [{k:"Shift", mod:true, w:"w22"}, {k:"Z"}, {k:"X"}, {k:"C"}, {k:"V"}, {k:"B"}, {k:"N"}, {k:"M"}, {k:"ArrowLeft", label:"←"}, {k:"ArrowUp", label:"↑"}, {k:"ArrowDown", label:"↓"}, {k:"ArrowRight", label:"→"}],
+      [{k:"Ctrl", mod:true, w:"w14"}, {k:"Super", mod:true, label:"⊞ Super", w:"w18", super:true}, {k:"Alt", mod:true, w:"w14"}, {k:"Space", label:"Space", w:"space"}, {k:"PrintScreen", label:"PrtSc", w:"w18"}]
+    ];
+    Sim.prototype.buildKeyboard = function(){
+      var self = this;
+      var html = "";
+      for (var r = 0; r < KB_ROWS.length; r++){
+        html += '<div class="kb-row">';
+        for (var i = 0; i < KB_ROWS[r].length; i++){
+          var def = KB_ROWS[r][i];
+          html += '<button type="button" class="kb-key' + (def.w ? " " + def.w : "") + (def.mod ? " mod" : "") + (def.super ? " super" : "") + '" data-key="' + esc(def.k) + '"' + (def.mod ? ' data-mod="1" aria-pressed="false"' : "") + '>' + esc(def.label || def.k) + '</button>';
+        }
+        html += '</div>';
+      }
+      this.kbEl.innerHTML = html;
+      var keys = this.kbEl.querySelectorAll(".kb-key");
+      for (var j = 0; j < keys.length; j++){
+        keys[j].addEventListener("click", function(){ self.kbPress(this.getAttribute("data-key"), this); });
+      }
+    };
+    Sim.prototype.kbButton = function(keyName){
+      if (keyName === "Print Screen") keyName = "PrintScreen";
+      if (keyName === "Esc") keyName = "Escape";
+      var keys = this.kbEl.querySelectorAll(".kb-key");
+      for (var i = 0; i < keys.length; i++) if (keys[i].getAttribute("data-key") === keyName) return keys[i];
+      return null;
+    };
+    Sim.prototype.setLatch = function(mod, on){
+      if (on) this.latched[mod] = true; else delete this.latched[mod];
+      var btn = this.kbButton(mod);
+      if (btn){ btn.classList.toggle("latched", !!on); btn.setAttribute("aria-pressed", on ? "true" : "false"); }
+      this.updateModStrip();
+    };
+    Sim.prototype.clearLatches = function(){
+      var mods = ["Super","Shift","Ctrl","Alt"];
+      for (var i = 0; i < mods.length; i++) this.setLatch(mods[i], false);
+    };
+    Sim.prototype.kbPress = function(keyName, btn){
+      if (this.inputLocked) return;
+      if (keyName === "Super" || keyName === "Shift" || keyName === "Ctrl" || keyName === "Alt"){
+        this.setLatch(keyName, !this.latched[keyName]);
+        return;
+      }
+      var mods = {};
+      for (var m in this.latched) mods[m] = true;
+      this.clearLatches();
+      this.fireCombo({mods: mods, key: keyName});
+    };
+    Sim.prototype.fireCombo = function(combo){
+      var item = this.perform(combo);
+      if (this.onCombo) this.onCombo(combo, item);
+      return item;
+    };
+    /* Physical keyboard — Omarchy-native: the real Super key is the modifier.
+       On Hyprland, Super arrives as the Meta modifier (e.metaKey /
+       getModifierState("Meta")). Hold Super (plus Shift / Ctrl / Alt as the
+       shortcut needs) and press the final key, exactly as on a real desktop.
+       Keys are read from e.code where Shift changes the character itself
+       (digits, =, /, …) so Super + Shift + 3 and Super + Shift + = register
+       as the keys Omarchy means, not the shifted symbols. The on-screen
+       keyboard stays as a fallback for combos Hyprland consumes globally
+       before the browser can see them. */
+    Sim.prototype.physicalKey = function(e){
+      if (this.inputLocked) return false;
+      this.syncPhysMods(e);
+      if (e.key === "Meta" || e.key === "OS"){
+        /* Super pressed on its own: light the pill and wait for the combo key */
+        this.physHeld.Super = true;
+        this.updateModStrip();
+        return true;
+      }
+      if (e.key === "Shift" || e.key === "Control" || e.key === "Alt") return false;
+      var key = null;
+      var k = e.key;
+      var code = e.code || "";
+      if (k === " " || k === "Spacebar" || code === "Space") key = "Space";
+      else if (k === "Enter" || code === "Enter" || code === "NumpadEnter") key = "Enter";
+      else if (k === "Escape") key = "Escape";
+      else if (k === "Tab") key = "Tab";
+      else if (k === "Backspace") key = "Backspace";
+      else if (k === "Delete") key = "Delete";
+      else if (k === "PrintScreen") key = "PrintScreen";
+      else if (k === "F9") key = "F9";
+      else if (/^Arrow/.test(k)) key = k;
+      else if (/^Digit[0-9]$/.test(code)) key = code.charAt(5);
+      else if (/^Key[A-Z]$/.test(code)) key = code.charAt(3);
+      else if (code === "Minus") key = "-";
+      else if (code === "Equal") key = "=";
+      else if (code === "Slash") key = "/";
+      else if (code === "Comma") key = ",";
+      else if (code === "Period") key = ".";
+      else if (k && k.length === 1) key = k.toUpperCase();
+      if (!key) return false;
+      var mods = {};
+      for (var m in this.latched) mods[m] = true; /* fallback-keyboard latches, if any */
+      if (e.metaKey || this.physHeld.Super) mods.Super = true;
+      if (e.ctrlKey) mods.Ctrl = true;
+      if (e.altKey) mods.Alt = true;
+      if (e.shiftKey) mods.Shift = true;
+      if (key === "Escape") delete mods.Shift;
+      if (key === "Escape" && !mods.Super && !mods.Ctrl && !mods.Alt && !this.overlay && !this.note) return false;
+      this.clearLatches();
+      this.fireCombo({mods: mods, key: key});
+      return true;
+    };
+    /* Light keys up in sequence for a demo: mods first, then the main key */
+    Sim.prototype.lightCombo = function(combo, holdMs){
+      var self = this;
+      var seq = [];
+      var order = ["Super","Ctrl","Alt","Shift"];
+      for (var i = 0; i < order.length; i++) if (combo.mods[order[i]]) seq.push(order[i]);
+      seq.push(combo.key);
+      var btns = [];
+      for (var j = 0; j < seq.length; j++){ var b = this.kbButton(seq[j]); if (b) btns.push(b); }
+      for (var n = 0; n < btns.length; n++) btns[n].classList.add("lit");
+      setTimeout(function(){ for (var m = 0; m < btns.length; m++) btns[m].classList.remove("lit"); }, holdMs || 650);
+      return seq;
+    };
+
+    /* ================= STATS BAR / SCORING ================= */
+    function renderStats(){
+      var r = rankFor(state.xp);
+      $("statLevelNum").textContent = r.num;
+      $("statRank").textContent = r.name;
+      $("statXP").textContent = state.xp;
+      $("statNext").textContent = r.isMax ? "top rank reached" : (r.nextAt - state.xp) + " XP to Level " + (r.num + 1);
+      var prevAt = (r.num - 1) * 150;
+      $("xpFill").style.width = (r.isMax ? 100 : Math.round(((state.xp - prevAt) / 150) * 100)) + "%";
+      $("statScore").textContent = state.score;
+      $("statStreak").textContent = state.streak;
+      $("statBest").textContent = state.bestStreak;
+      $("streakBox").classList.toggle("hot", state.streak >= 3);
+    }
+    function record(item, right){
+      state.answered++;
+      if (right) state.correctTotal++;
+      if (!item) return;
+      var cs = state.catStats[item.c] || (state.catStats[item.c] = {seen:0, right:0});
+      cs.seen++; if (right) cs.right++;
+      state.catsTouched[item.c] = true;
+      var is = state.itemStats[item.k] || (state.itemStats[item.k] = {seen:0, right:0});
+      is.seen++; if (right) is.right++;
+      if (Object.keys(state.catsTouched).length >= 6) earnBadge("allrounder");
+    }
+    function addXP(base, wasRight){
+      if (wasRight){
+        state.streak++;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        var bonus = Math.min(10, Math.floor(state.streak / 3) * 2);
+        var gained = base + bonus;
+        state.xp += gained; state.score += gained;
+        if (state.streak >= 5) earnBadge("streak5");
+        if (state.streak >= 10) earnBadge("streak10");
+        return gained;
+      }
+      state.streak = 0;
+      return 0;
+    }
+    function notePerformed(){
+      state.performed++;
+      if (state.performed >= 10) earnBadge("hands");
+    }
+
+    /* ================= DEMO PLAYER =================
+       A demo is a list of frames. Each frame lights one key; the final frame
+       of a combo also fires it on the desktop and shows its caption.
+       Modes: auto (play / replay), slow (double delays), step (advance by hand). */
+    function DemoPlayer(sim, combos, captions, onDone){
+      this.sim = sim;
+      this.frames = [];
+      for (var ci = 0; ci < combos.length; ci++){
+        var combo = parseCombo(combos[ci]);
+        var order = ["Super","Ctrl","Alt","Shift"];
+        for (var i = 0; i < order.length; i++) if (combo.mods[order[i]]) this.frames.push({key: order[i], combo: combo, fire: false, caption: captions[ci]});
+        this.frames.push({key: combo.key, combo: combo, fire: true, caption: captions[ci]});
+      }
+      this.idx = -1;
+      this.playing = false;
+      this.timer = null;
+      this.slow = false;
+      this.onDone = onDone || function(){};
+      this.finished = false;
+    }
+    DemoPlayer.prototype.delay = function(){ return this.slow ? 1150 : 620; };
+    DemoPlayer.prototype.litBtn = function(keyName){
+      return this.sim.kbButton(keyName);
+    };
+    DemoPlayer.prototype.clearLit = function(){
+      var keys = this.sim.kbEl.querySelectorAll(".kb-key.lit");
+      for (var i = 0; i < keys.length; i++) keys[i].classList.remove("lit");
+    };
+    DemoPlayer.prototype.stepFrame = function(){
+      this.idx++;
+      if (this.idx >= this.frames.length){ this.finish(); return; }
+      var f = this.frames[this.idx];
+      var btn = this.litBtn(f.key);
+      if (btn) btn.classList.add("lit");
+      this.sim.showDemoKey(f.key === "Super" ? "\u229e Super" : f.key, false);
+      if (f.fire){
+        var self = this;
+        setTimeout(function(){
+          self.clearLit();
+          self.sim.perform(f.combo);
+          self.sim.showDemoKey("", true);
+          self.sim.setCaption('<span class="cap-keys">Demo · ' + esc(displayCombo(f.combo)) + '</span>' + esc(f.caption), "");
+        }, this.slow ? 500 : 260);
+      }
+    };
+    DemoPlayer.prototype.play = function(){
+      this.stop();
+      this.sim.clearDemoKeys();
+      this.idx = -1; this.finished = false;
+      this.playing = true;
+      this.sim.inputLocked = true;
+      var self = this;
+      var tick = function(){
+        if (!self.playing) return;
+        self.stepFrame();
+        if (self.idx >= self.frames.length - 1 && !self.finished){
+          self.timer = setTimeout(function(){ self.finish(); }, self.delay());
+          return;
+        }
+        self.timer = setTimeout(tick, self.delay());
+      };
+      this.timer = setTimeout(tick, 350);
+    };
+    DemoPlayer.prototype.stepOnce = function(){
+      if (this.finished) return;
+      this.stop();
+      this.playing = false;
+      this.sim.inputLocked = true;
+      this.stepFrame();
+      if (this.idx >= this.frames.length - 1){
+        var self = this;
+        setTimeout(function(){ self.finish(); }, 420);
+      }
+    };
+    DemoPlayer.prototype.finish = function(){
+      this.stop();
+      this.sim.clearDemoKeys();
+      this.finished = true;
+      this.sim.inputLocked = false;
+      this.clearLit();
+      this.onDone();
+    };
+    DemoPlayer.prototype.stop = function(){
+      this.playing = false;
+      if (this.timer){ clearTimeout(this.timer); this.timer = null; }
+    };
+    DemoPlayer.prototype.destroy = function(){
+      this.stop();
+      this.sim.inputLocked = false;
+      this.clearLit();
+    };
+
+    /* ================= LESSON CONTENT ================= */
+    /* prep: windows to pre-open for demo/try, as [app, title?] on ws1 (or ws field) */
+    var LESSONS = {
+      1: [
+        {combo:"Super + Enter", item:"Super + Enter", caption:"Super + Enter opens a terminal — the window tiles straight onto the current workspace.", prep:[]},
+        {combo:"Super + Space", item:"Super + Space", caption:"Super + Space opens the Omarchy menu, the front door to apps and settings.", prep:[]},
+        {combo:"Super + Alt + Space", item:"Super + Alt + Space", caption:"Add Alt and Space becomes the Apps menu — a launcher for finding apps by name.", prep:[]},
+        {combo:"Super + W", item:"Super + W", caption:"Super + W closes the focused window — watch the terminal disappear.", prep:[["terminal"]]},
+        {combo:"Super + F", item:"Super + F", caption:"Super + F blows the focused window up to full screen.", prep:[["terminal"]]},
+        {combo:"Super + ArrowRight", target:"Super + Arrow Keys", item:"Super + Arrow Keys", caption:"Super + an arrow key moves focus between windows — watch the teal outline jump.", prep:[["terminal"],["browser"]]},
+        {combo:"Super + 3", target:"Super + 3", item:"Super + 1–9", caption:"Super + a number jumps straight to that workspace. We're now on empty workspace 3.", prep:[["terminal"]]},
+        {combo:"Super + Shift + 3", target:"Super + Shift + 3", item:"Super + Shift + 1–9", caption:"Super + Shift + a number sends the focused window to that workspace — and you go with it.", prep:[["terminal"]]},
+        {combo:"Print Screen", item:"Print Screen", caption:"PrtSc takes a screenshot — that flash means it saved to Pictures.", prep:[["terminal"]]},
+        {combo:"Super + K", item:"Super + K", caption:"Super + K opens the keybinding viewer: every shortcut, searchable, built into Omarchy.", prep:[]}
+      ],
+      2: [
+        {combo:"Super + Shift + Enter", item:"Super + Shift + Enter", caption:"Super + Shift + Enter opens the web browser.", prep:[]},
+        {combo:"Super + Shift + F", item:"Super + Shift + F", caption:"Super + Shift + F opens the file manager.", prep:[]},
+        {combo:"Super + Shift + N", item:"Super + Shift + N", caption:"Super + Shift + N opens the text editor.", prep:[]},
+        {combo:"Super + Shift + M", item:"Super + Shift + M", caption:"Super + Shift + M opens Music (Spotify).", prep:[]},
+        {combo:"Super + C", item:"Super + C", caption:"Super + C is universal copy — same shortcut in every app.", prep:[["terminal"]]},
+        {combo:"Super + V", item:"Super + V", caption:"Super + V pastes what you copied — watch it land in the terminal.", prep:[["terminal"]]},
+        {combo:"Super + Ctrl + V", item:"Super + Ctrl + V", caption:"Super + Ctrl + V opens the clipboard manager: your copy history.", prep:[]},
+        {combo:"Super + T", item:"Super + T", caption:"Super + T floats the focused window above the tiling.", prep:[["terminal"]]},
+        {combo:"Super + Tab", item:"Super + Tab", caption:"Super + Tab steps to the next workspace.", prep:[]},
+        {combo:"Super + Esc", item:"Super + Esc", caption:"Super + Esc opens the system menu — lock, restart, shut down.", prep:[]},
+        {combo:"Super + Ctrl + B", item:"Super + Ctrl + B", caption:"Super + Ctrl + B opens Bluetooth settings. Super + Ctrl is the system-controls family.", prep:[]},
+        {combo:"Super + Ctrl + N", item:"Super + Ctrl + N", caption:"Super + Ctrl + N toggles night light — see the warm tint wash over the desktop.", prep:[]}
+      ],
+      3: [
+        {pattern:0, demoCombo:"Super + 2", tryCombo:"Super + 5", demoCaption:"The rule: Super + a number switches workspace. The demo used Super + 2…", tryText:"Now prove the rule with a different number: switch to workspace 5.", item:"Super + 1–9", prep:[]},
+        {pattern:1, demoCombo:"Super + Shift + 2", tryCombo:"Super + Shift + 4", demoCaption:"The rule: Super + Shift + a number moves the focused window to that workspace, and you follow it. Demo: workspace 2…", tryText:"Your turn with a different number: send this window to workspace 4.", item:"Super + Shift + 1–9", prep:[["terminal"]]},
+        {pattern:2, demoCombo:"Super + Shift + G", tryCombo:"Super + Shift + M", demoCaption:"The rule: Super + Shift + a letter launches an app. Demo: Super + Shift + G opened Signal…", tryText:"Now launch a different app the same way: Music (Spotify) is Super + Shift + M.", item:"Super + Shift + G", prep:[]},
+        {pattern:3, demoCombo:"Super + Ctrl + B", tryCombo:"Super + Ctrl + A", demoCaption:"The rule: Super + Ctrl + a letter opens a system control. Demo: Super + Ctrl + B opened Bluetooth…", tryText:"Now open a different system control the same way: Audio is Super + Ctrl + A.", item:"Super + Ctrl + B", prep:[]},
+        {pattern:4, demoCombo:"Super + Shift + Alt + 3", tryCombo:"Super + Shift + Alt + 2", demoCaption:"The rule: adding Alt to Super + Shift + number moves the window WITHOUT following it. Demo sent the terminal to workspace 3 while we stayed on 1…", tryText:"Now send this browser to workspace 2 without following it.", item:"Super + Shift + Alt + 1–9", prep:[["browser"]]},
+        {pattern:5, demoCombo:"Super + Alt + F", tryCombo:"Super + Alt + F", demoCaption:"The rule: adding Alt usually gives a close variant. Super + F is full screen; Super + Alt + F is full width — same height, stretched across.", tryText:"Now you: make this window full width (not full screen).", item:"Super + Alt + F", prep:[["terminal"]]}
+      ]
+    };
+
+    /* ================= QUIZ CHECK BUILDERS ================= */
+    function pickDistractors(item, pool, count, sameCatFirst){
+      var others = pool.filter(function(x){ return x !== item; });
+      var same = shuffle(others.filter(function(x){ return x.c === item.c; }));
+      var rest = shuffle(others.filter(function(x){ return x.c !== item.c; }));
+      var ordered = sameCatFirst ? same.concat(rest) : rest.concat(same);
+      var out = [], usedA = {}, usedK = {};
+      usedA[item.a] = 1; usedK[item.k] = 1;
+      for (var i = 0; i < ordered.length && out.length < count; i++){
+        if (usedA[ordered[i].a] || usedK[ordered[i].k]) continue;
+        usedA[ordered[i].a] = 1; usedK[ordered[i].k] = 1;
+        out.push(ordered[i]);
+      }
+      return out;
+    }
+    function mcqForward(item, hard){
+      var ds = pickDistractors(item, quizPool(), 3, !!hard);
+      var opts = shuffle(ds.concat([item]).map(function(x){ return {label: x.a, item: x, right: x === item}; }));
+      return {mode:"forward", item:item, options:opts};
+    }
+    function mcqReverse(item, hard){
+      var ds = pickDistractors(item, quizPool(), 3, !!hard);
+      var opts = shuffle(ds.concat([item]).map(function(x){ return {label: x.k, keys:true, item: x, right: x === item}; }));
+      return {mode:"reverse", item:item, options:opts};
+    }
+    function variantCheck(v){
+      var item = byKeys(v.k);
+      if (!item) return null;
+      var all = [item];
+      for (var i = 0; i < v.sib.length; i++){ var s = byKeys(v.sib[i]); if (s) all.push(s); }
+      var opts = shuffle(all.map(function(x){ return {label: x.a, item: x, right: x === item}; }));
+      return {mode:"forward", item:item, options:opts, trap:true};
+    }
+    function patternCheck(p){
+      var opts = shuffle(p.opts.map(function(t){ return {label:t, right: t === p.a}; }));
+      return {mode:"pattern", item:null, pattern:p, options:opts};
+    }
+
+    /* ================= SIM HOST (one live simulator at a time) ================= */
+    var activeSim = null;
+    var activeDemo = null;
+    function mountSim(container){
+      unmountSim();
+      var frag = $("simTemplate").content.cloneNode(true);
+      container.appendChild(frag);
+      var sim = new Sim(container.querySelector(".sim-shell"));
+      activeSim = sim;
+      return sim;
+    }
+    function unmountSim(){
+      if (activeDemo){ activeDemo.destroy(); activeDemo = null; }
+      if (activeSim){ clearInterval(activeSim.clockTimer); activeSim = null; }
+      if (typeof lightning !== "undefined" && lightning && lightning.timerId){ clearInterval(lightning.timerId); lightning.timerId = null; lightning = null; }
+    }
+    function prepDesktop(sim, prep){
+      sim.reset();
+      (prep || []).forEach(function(p){ sim.openWindow(p[0], p[1]); });
+      sim.render();
+    }
+
+    /* ================= LESSON FLOW ================= */
+    var round = null; /* {level, items, idx, points, maxPoints, phase} */
+    function lessonItems(level){
+      if (level === 4){
+        var combos = shuffle(COMBOS).slice(0, 5);
+        return combos.map(function(c){ return {comboItem: c}; });
+      }
+      return (LESSONS[level] || []).slice();
+    }
+    function startRound(level){
+      unmountSim();
+      state.level = level;
+      comboStep = 0;
+      if (level === 5){ startLightning(); renderLevels(); return; }
+      var items = lessonItems(level);
+      round = {level: level, items: items, idx: 0, points: 0, maxPoints: items.length * 2, tryAttempts: 0, checkDone: false};
+      renderLevels();
+      renderLessonItem();
+    }
+    function phaseChips(phase){
+      var names = ["1 · Watch demo", "2 · Your turn", "3 · Quick check"];
+      var order = {demo: 0, try: 1, check: 2, done: 3};
+      var html = '<div class="phases">';
+      for (var i = 0; i < names.length; i++){
+        html += '<span class="phase-chip' + (order[phase] === i ? " on" : "") + (order[phase] > i ? " done" : "") + '">' + names[i] + '</span>';
+      }
+      return html + '</div>';
+    }
+    function roundBarHtml(){
+      return '<div class="roundbar"><span class="qcount">Shortcut ' + (round.idx + 1) + ' of ' + round.items.length + '</span><div class="round-track"><div class="round-fill" style="width:' + Math.round((round.idx / round.items.length) * 100) + '%"></div></div></div>';
+    }
+    function currentLesson(){
+      return round.items[round.idx];
+    }
+    function lessonCombos(L){
+      if (L.comboItem) return L.comboItem.steps;
+      if (L.demoCombo) return [L.demoCombo];
+      return [L.combo];
+    }
+    function lessonTryCombos(L){
+      if (L.comboItem) return L.comboItem.steps;
+      if (L.tryCombo) return [L.tryCombo];
+      return [L.target || L.combo];
+    }
+    function lessonCaptions(L){
+      if (L.comboItem) return L.comboItem.steps.map(function(s, i){ return "Step " + (i + 1) + " of " + L.comboItem.steps.length + ": " + (byKeys(s) ? byKeys(s).a : s) + "."; });
+      return [L.demoCaption || L.caption];
+    }
+    function lessonGoalText(L){
+      if (L.comboItem) return L.comboItem.goal;
+      if (L.tryText && round.phase === "try") return L.tryText;
+      var item = byKeys(L.item);
+      return item ? item.a : L.combo;
+    }
+    var comboStep = 0;
+    function renderLessonItem(){
+      var L = currentLesson();
+      round.phase = "demo";
+      round.tryAttempts = 0;
+      comboStep = 0;
+      var area = $("lessonArea");
+      var item = byKeys(L.item) || (L.comboItem ? null : null);
+      area.innerHTML =
+        roundBarHtml() + phaseChips("demo") +
+        '<div class="task-head"><span class="q-tag">' + (L.comboItem ? "Two-step combo" : (L.pattern !== undefined ? "The pattern" : (item ? esc(item.c) + (item.ess ? " · Essential" : "") : "Lesson"))) + '</span>' +
+        '<p class="goal">' + esc(lessonGoalText(L)) + '</p>' +
+        '<p class="sub">Watch the animated demo on the desktop — each key pops up as it is pressed and the window reacts. Then it\'s your turn on your real keyboard.</p></div>' +
+        '<div id="lessonSim"></div>' +
+        '<div class="controls-row">' +
+          '<button class="btn" id="demoReplay" type="button">↻ Replay demo</button>' +
+          '<button class="btn secondary" id="demoStep" type="button">Step through ▸</button>' +
+          '<button class="btn ghost" id="demoSlow" type="button" aria-pressed="false">Slow-mo: off</button>' +
+          '<span class="spacer"></span>' +
+          '<button class="btn" id="toTry" type="button">Your turn →</button>' +
+        '</div>';
+      var sim = mountSim($("lessonSim"));
+      prepDesktop(sim, L.prep || (L.comboItem ? [] : []));
+      sim.setCaption("Watch the desktop — the animated demo is about to play, with each key popping up as it is pressed.", "");
+      var captions = lessonCaptions(L);
+      activeDemo = new DemoPlayer(sim, lessonCombos(L), captions, function(){});
+      setTimeout(function(){ if (activeDemo) activeDemo.play(); }, 450);
+      $("demoReplay").addEventListener("click", function(){
+        prepDesktop(sim, L.prep || []);
+        activeDemo = new DemoPlayer(sim, lessonCombos(L), captions, function(){});
+        activeDemo.slow = $("demoSlow").getAttribute("aria-pressed") === "true";
+        activeDemo.play();
+      });
+      $("demoStep").addEventListener("click", function(){
+        if (!activeDemo || activeDemo.finished){
+          prepDesktop(sim, L.prep || []);
+          activeDemo = new DemoPlayer(sim, lessonCombos(L), captions, function(){});
+          activeDemo.slow = $("demoSlow").getAttribute("aria-pressed") === "true";
+        }
+        activeDemo.stepOnce();
+      });
+      $("demoSlow").addEventListener("click", function(){
+        var on = this.getAttribute("aria-pressed") === "true";
+        this.setAttribute("aria-pressed", on ? "false" : "true");
+        this.textContent = "Slow-mo: " + (on ? "off" : "on");
+        if (activeDemo) activeDemo.slow = !on;
+      });
+      $("toTry").addEventListener("click", function(){ renderTryPhase(); });
+      sim.onCombo = function(){ /* input during demo phase is ignored for scoring */ };
+    }
+    function renderTryPhase(){
+      var L = currentLesson();
+      round.phase = "try";
+      round.tryAttempts = 0;
+      comboStep = 0;
+      var area = $("lessonArea");
+      var targets = lessonTryCombos(L);
+      area.innerHTML =
+        roundBarHtml() + phaseChips("try") +
+        '<div class="task-head"><span class="q-tag">Your turn</span>' +
+        '<p class="goal">' + esc(lessonGoalText(L)) + '</p>' +
+        '<p class="sub">' + (targets.length > 1 ? "Perform both steps in order: first <strong>" + esc(targets[0]) + "</strong>, then <strong>" + esc(targets[1]) + "</strong>." : "Perform it on your real keyboard: hold Super (and any other modifiers the shortcut needs), then press the final key — exactly as you would on Omarchy. The desktop starts from the same state as the demo.") + '</p></div>' +
+        '<div id="lessonSim"></div>' +
+        '<div class="controls-row"><button class="btn ghost" id="tryHint" type="button">Show me the keys</button><button class="btn ghost" id="tryReset" type="button">Reset desktop</button></div>' +
+        '<div id="tryFeedback"></div>';
+      var sim = mountSim($("lessonSim"));
+      prepDesktop(sim, L.prep || []);
+      sim.setCaption("Your turn — the desktop is reset and ready. Go!", "");
+      $("tryReset").addEventListener("click", function(){ prepDesktop(sim, L.prep || []); comboStep = 0; sim.setCaption("Desktop reset. Try again!", ""); });
+      $("tryHint").addEventListener("click", function(){
+        var t = parseCombo(targets[comboStep]);
+        sim.lightCombo(t, 1100);
+        sim.flashComboDemo(targets[comboStep]);
+        sim.setCaption("Hint: the lit keys are the ones to press — <strong>" + esc(targets[comboStep]) + "</strong>.", "");
+      });
+      sim.onCombo = function(combo, item){
+        notePerformed();
+        var target = targets[comboStep];
+        if (comboMatches(combo, target)){
+          comboStep++;
+          if (comboStep < targets.length){
+            sim.setCaption("<strong>Step 1 done!</strong> Now step 2: <strong>" + esc(targets[comboStep]) + "</strong>.", "good");
+            return;
+          }
+          /* success */
+          var firstTry = round.tryAttempts === 0;
+          var gained = addXP(firstTry ? 10 : 6, true);
+          round.points += firstTry ? 2 : 1;
+          var recItem = byKeys(L.item) || (L.comboItem ? byKeys(L.comboItem.steps[0]) : null);
+          if (recItem) record(recItem, true);
+          if (L.comboItem){ state.combosNailed++; if (state.combosNailed >= 5) earnBadge("combo"); }
+          save(); renderStats();
+          sim.setCaption("<strong>You did it!</strong> +" + gained + " XP. That's exactly what the shortcut does on a real Omarchy desktop.", "good");
+          sim.inputLocked = true;
+          setTimeout(renderCheckPhase, 1300);
+        } else {
+          round.tryAttempts++;
+          state.streak = 0; renderStats();
+          if (round.tryAttempts >= 2){
+            sim.setCaption("Not quite — that was <strong>" + esc(displayCombo(combo)) + "</strong>. The one you want is <strong>" + esc(target) + "</strong>: watch the keys light up, then try it.", "bad");
+            sim.lightCombo(parseCombo(target), 1100);
+          } else {
+            sim.setCaption("That was <strong>" + esc(displayCombo(combo)) + "</strong> — it did its own thing on the desktop (look above!). You need <strong>" + esc(target) + "</strong>. Try again.", "bad");
+          }
+          save();
+        }
+      };
+    }
+    function buildCheck(L){
+      if (L.comboItem){
+        var v = shuffle(VARIANTS)[0];
+        return variantCheck(v);
+      }
+      if (L.pattern !== undefined) return patternCheck(PATTERNS[L.pattern]);
+      var item = byKeys(L.item);
+      if (!item) return null;
+      return Math.random() < 0.5 ? mcqForward(item, round.level >= 2) : mcqReverse(item, round.level >= 2);
+    }
+    function renderCheckPhase(){
+      var L = currentLesson();
+      round.phase = "check";
+      var check = buildCheck(L);
+      if (!check){ advanceLesson(); return; }
+      var area = $("lessonArea");
+      var promptHtml;
+      if (check.mode === "forward") promptHtml = '<div class="prompt-keys">' + keycaps(check.item.k, true) + '</div><p class="prompt-sub">Quick check — what does this shortcut do?</p>';
+      else if (check.mode === "reverse") promptHtml = '<p class="prompt-action">' + esc(check.item.a) + '</p><p class="prompt-sub">Quick check — which shortcut does that?</p>';
+      else promptHtml = '<p class="prompt-action" style="font-size:20px;">' + esc(check.pattern.q) + '</p><p class="prompt-sub">Quick check — what\'s the pattern?</p>';
+      var optsHtml = '<div class="options">';
+      check.options.forEach(function(o, i){
+        optsHtml += '<button class="opt" data-i="' + i + '" type="button"><span class="num">' + (i + 1) + '</span><span>' + (o.keys ? keycapsSm(o.label) : esc(o.label)) + '</span></button>';
+      });
+      optsHtml += '</div>';
+      area.innerHTML =
+        roundBarHtml() + phaseChips("check") +
+        '<div class="card"><span class="q-tag">' + (check.trap ? "Trap check — close variants" : "Quick check") + '</span>' + promptHtml + optsHtml +
+        '<div class="feedback" id="checkFeedback"></div>' +
+        '<div class="controls-row" id="checkNextRow" style="display:none;"><span class="spacer"></span><button class="btn" id="checkNext" type="button">' + (round.idx + 1 >= round.items.length ? "See results →" : "Next shortcut →") + '</button></div></div>';
+      var answered = false;
+      var btns = area.querySelectorAll(".opt");
+      btns.forEach(function(btn){
+        btn.addEventListener("click", function(){
+          if (answered) return;
+          answered = true;
+          var i = parseInt(this.getAttribute("data-i"), 10);
+          var chosen = check.options[i];
+          btns.forEach(function(b, j){
+            b.disabled = true;
+            if (check.options[j].right) b.classList.add("correct");
+          });
+          var fb = $("checkFeedback");
+          if (chosen.right){
+            var gained = addXP(5, true);
+            round.points += 1;
+            if (check.item) record(check.item, true);
+            if (check.trap){ state.trapsRight++; if (state.trapsRight >= 3) earnBadge("trap"); }
+            fb.className = "feedback show good";
+            fb.innerHTML = "<strong>Correct.</strong> <span class=\"xp-pop\">+" + gained + " XP</span>";
+          } else {
+            this.classList.add("wrong");
+            addXP(0, false);
+            if (check.item) record(check.item, false);
+            fb.className = "feedback show bad";
+            fb.innerHTML = "<strong>Not quite.</strong> The right answer is highlighted in green.";
+          }
+          save(); renderStats();
+          $("checkNextRow").style.display = "flex";
+        });
+      });
+      $("checkNext").addEventListener("click", advanceLesson);
+    }
+    function advanceLesson(){
+      round.idx++;
+      if (round.idx >= round.items.length) endRound();
+      else renderLessonItem();
+    }
+    function endRound(){
+      unmountSim();
+      state.roundsDone++;
+      var pct = round.maxPoints ? Math.round((round.points / round.maxPoints) * 100) : 0;
+      var passed = pct >= UNLOCK_SCORE * 100;
+      var unlockedNext = false;
+      if (passed && round.level < 5 && state.unlocked === round.level){ state.unlocked = round.level + 1; unlockedNext = true; }
+      if (pct === 100) earnBadge("perfect");
+      if (round.level === 3 && passed) earnBadge("pattern");
+      earnBadge("first");
+      save(); renderStats(); renderLevels();
+      var lvlDone = round.level;
+      var area = $("lessonArea");
+      area.innerHTML =
+        '<div class="card"><span class="q-tag">Level ' + lvlDone + ' · ' + esc(LEVELS[lvlDone - 1].name) + ' complete</span>' +
+        '<div class="end-score">' + pct + '%</div>' +
+        '<div class="end-grid">' +
+          '<div class="end-stat"><div class="v">' + round.points + ' / ' + round.maxPoints + '</div><div class="l">Points</div></div>' +
+          '<div class="end-stat"><div class="v">' + state.xp + '</div><div class="l">Total XP</div></div>' +
+          '<div class="end-stat"><div class="v">' + state.bestStreak + '</div><div class="l">Best streak</div></div>' +
+        '</div>' +
+        (unlockedNext ? '<div class="unlock-note"><strong>Level ' + (round.level + 1) + ' unlocked!</strong> You scored ' + pct + '% — over the 70% bar.</div>' : (passed ? '<p style="color:var(--ink-soft);">Passed — over the 70% bar. Replay any level any time to sharpen up.</p>' : '<p style="color:var(--ink-soft);">You need 70% to unlock the next level — you got ' + pct + '%. Watch the demos again and have another go; the try-it phase is where it sticks.</p>')) +
+        '<div class="end-actions">' +
+          '<button class="btn" id="againBtn" type="button">Play Level ' + lvlDone + ' again</button>' +
+          (unlockedNext ? '<button class="btn secondary" id="nextLvlBtn" type="button">Start Level ' + (lvlDone + 1) + ' →</button>' : '') +
+        '</div></div>';
+      $("againBtn").addEventListener("click", function(){ startRound(lvlDone); });
+      var nb = $("nextLvlBtn");
+      if (nb) nb.addEventListener("click", function(){ startRound(lvlDone + 1); });
+      round = null;
+    }
+
+    /* ================= LIGHTNING (Level 5) ================= */
+    var lightning = null;
+    var LIGHTNING_POOL = [
+      {combo:"Super + Enter", text:"Open a terminal"}, {combo:"Super + Shift + Enter", text:"Open the browser"},
+      {combo:"Super + Space", text:"Open the Omarchy menu"}, {combo:"Super + W", text:"Close the focused window"},
+      {combo:"Super + F", text:"Make the focused window full screen"}, {combo:"Super + 3", text:"Switch to workspace 3"},
+      {combo:"Super + 5", text:"Switch to workspace 5"}, {combo:"Super + Shift + 2", text:"Send the window to workspace 2"},
+      {combo:"Print Screen", text:"Take a screenshot"}, {combo:"Super + K", text:"Open the keybinding viewer"},
+      {combo:"Super + T", text:"Float the focused window"}, {combo:"Super + Shift + F", text:"Open the file manager"},
+      {combo:"Super + C", text:"Copy"}, {combo:"Super + V", text:"Paste"},
+      {combo:"Super + Tab", text:"Go to the next workspace"}, {combo:"Super + Esc", text:"Open the system menu"},
+      {combo:"Super + Shift + M", text:"Open Music (Spotify)"}, {combo:"Super + Ctrl + B", text:"Open Bluetooth settings"}
+    ];
+    function startLightning(){
+      var area = $("lessonArea");
+      area.innerHTML =
+        '<div class="phases"><span class="phase-chip on">Lightning · 60 seconds</span></div>' +
+        '<div class="roundbar"><span class="qcount" id="ltCount">0 correct</span><div class="round-track"><div class="round-fill" id="ltFill" style="width:100%"></div></div><span class="timer-chip" id="ltTimer">60s</span></div>' +
+        '<div class="task-head"><p class="goal" id="ltGoal">Get ready…</p><p class="sub">Perform each prompted shortcut in the simulator. Wrong combos cost 3 seconds.</p></div>' +
+        '<div id="lessonSim"></div>';
+      var sim = mountSim($("lessonSim"));
+      prepDesktop(sim, [["terminal"],["browser"]]);
+      lightning = {score: 0, timeLeft: 60, current: null, sim: sim, timerId: null};
+      nextLightningPrompt();
+      lightning.timerId = setInterval(function(){
+        lightning.timeLeft--;
+        $("ltTimer").textContent = lightning.timeLeft + "s";
+        $("ltTimer").classList.toggle("low", lightning.timeLeft <= 10);
+        $("ltFill").style.width = (lightning.timeLeft / 60 * 100) + "%";
+        if (lightning.timeLeft <= 0) endLightning();
+      }, 1000);
+      sim.onCombo = function(combo){
+        if (!lightning || !lightning.current) return;
+        notePerformed();
+        if (comboMatches(combo, lightning.current.combo)){
+          lightning.score++;
+          addXP(4, true);
+          var item = byKeys(lightning.current.combo) || lookupItem(combo);
+          if (item) record(item, true);
+          $("ltCount").textContent = lightning.score + " correct";
+          sim.setCaption("<strong>Yes!</strong> +" + "4 XP — next one, quick!", "good");
+          nextLightningPrompt();
+        } else {
+          lightning.timeLeft = Math.max(0, lightning.timeLeft - 3);
+          state.streak = 0; renderStats();
+          $("ltTimer").textContent = lightning.timeLeft + "s";
+          sim.setCaption("That was <strong>" + esc(displayCombo(combo)) + "</strong> — −3 seconds! You need <strong>" + esc(lightning.current.combo) + "</strong>.", "bad");
+        }
+        save(); renderStats();
+      };
+    }
+    function nextLightningPrompt(){
+      var pick = LIGHTNING_POOL[Math.floor(Math.random() * LIGHTNING_POOL.length)];
+      lightning.current = pick;
+      $("ltGoal").textContent = pick.text + "!";
+    }
+    function endLightning(){
+      if (lightning && lightning.timerId) clearInterval(lightning.timerId);
+      var score = lightning ? lightning.score : 0;
+      lightning = null;
+      state.roundsDone++;
+      if (score >= 10) earnBadge("lightning");
+      earnBadge("first");
+      save(); renderStats();
+      var area = $("lessonArea");
+      area.innerHTML =
+        '<div class="card"><span class="q-tag">Lightning complete</span>' +
+        '<div class="end-score">' + score + '</div><p style="color:var(--ink-soft);">shortcuts landed in 60 seconds.</p>' +
+        (score >= 10 ? '<div class="unlock-note"><strong>Lightning Fingers!</strong> Ten or more — that\'s the badge earned.</div>' : '<p style="color:var(--ink-soft);">Land 10 or more in a round to earn the Lightning Fingers badge.</p>') +
+        '<div class="end-actions"><button class="btn" id="ltAgain" type="button">Play Lightning again</button></div></div>';
+      $("ltAgain").addEventListener("click", function(){ startRound(5); });
+    }
+
+    /* ================= LEVEL PICKER ================= */
+    function renderLevels(){
+      var html = "";
+      for (var i = 0; i < LEVELS.length; i++){
+        var L = LEVELS[i];
+        var locked = L.n > state.unlocked;
+        html += '<button class="level-btn' + (locked ? " locked" : "") + '" data-level="' + L.n + '" aria-pressed="' + (state.level === L.n) + '"' + (locked ? ' aria-disabled="true"' : "") + '>' +
+          '<span class="lv">Level ' + L.n + '</span>' +
+          '<span class="nm">' + esc(L.name) + '</span>' +
+          '<span class="st">' + (locked ? "Locked — score 70% on Level " + (L.n - 1) : (state.level === L.n ? "Now playing" : "Unlocked")) + '</span>' +
+          '</button>';
+      }
+      $("levelPicker").innerHTML = html;
+      var btns = $("levelPicker").querySelectorAll(".level-btn");
+      for (var j = 0; j < btns.length; j++){
+        btns[j].addEventListener("click", function(){
+          var n = parseInt(this.getAttribute("data-level"), 10);
+          if (n > state.unlocked){ toast("Level " + n + " is locked", "Score 70% or better on Level " + (n - 1) + " to open it."); return; }
+          startRound(n);
+        });
+      }
+      $("levelDesc").innerHTML = LEVELS[state.level - 1].desc;
+    }
+
+    /* ================= MISSIONS ================= */
+    var missionRun = null;
+    function renderMissionList(){
+      var html = "";
+      MISSIONS.forEach(function(m){
+        var done = !!state.missionsDone[m.id];
+        html += '<button class="mission-btn" data-mission="' + m.id + '" aria-pressed="' + (missionRun && missionRun.mission.id === m.id) + '">' +
+          '<span><span class="m-nm">' + esc(m.name) + '</span><span class="m-ds">' + esc(m.desc) + '</span></span>' +
+          '<span class="m-state' + (done ? " done" : "") + '">' + (done ? "✓ Done · +30 XP earned" : m.steps.length + " steps · +30 XP") + '</span></button>';
+      });
+      $("missionList").innerHTML = html;
+      var btns = $("missionList").querySelectorAll(".mission-btn");
+      btns.forEach(function(b){
+        b.addEventListener("click", function(){
+          var id = this.getAttribute("data-mission");
+          var m = null;
+          MISSIONS.forEach(function(x){ if (x.id === id) m = x; });
+          startMission(m);
+        });
+      });
+    }
+    function startMission(m){
+      missionRun = {mission: m, step: 0};
+      renderMissionList();
+      var area = $("missionArea");
+      var stepsHtml = '<ol class="steps-list" id="missionSteps">';
+      m.steps.forEach(function(s, i){
+        stepsHtml += '<li data-step="' + i + '"><span class="tick">✓</span><span>' + esc(s.text) + '</span><span class="st-keys">' + keycapsSm(s.combo) + '</span></li>';
+      });
+      stepsHtml += '</ol>';
+      area.innerHTML =
+        '<div class="task-head"><span class="q-tag">Mission</span><p class="goal">' + esc(m.name) + '</p>' +
+        '<p class="sub">Perform each step in the desktop below, in order. Wrong shortcuts just do their own thing — the mission waits for the right one.</p></div>' +
+        stepsHtml +
+        '<div id="missionSim" style="margin-top:14px;"></div>' +
+        '<div class="controls-row"><button class="btn ghost" id="missionReset" type="button">Restart mission</button></div>';
+      var sim = mountSim($("missionSim"));
+      sim.reset();
+      sim.setCaption("Mission started: " + esc(m.steps[0].text) + " — <strong>" + esc(m.steps[0].combo) + "</strong>.", "");
+      markMissionSteps();
+      $("missionReset").addEventListener("click", function(){ startMission(m); });
+      sim.onCombo = function(combo){
+        if (!missionRun) return;
+        notePerformed();
+        var target = missionRun.mission.steps[missionRun.step];
+        if (target && comboMatches(combo, target.combo)){
+          missionRun.step++;
+          markMissionSteps();
+          if (missionRun.step >= missionRun.mission.steps.length){
+            var first = !state.missionsDone[missionRun.mission.id];
+            if (first){ state.missionsDone[missionRun.mission.id] = true; state.xp += 30; state.score += 30; }
+            earnBadge("mission");
+            save(); renderStats(); renderMissionList();
+            sim.setCaption("<strong>Mission complete!</strong> " + (first ? "+30 XP. " : "") + "That whole sequence, start to finish, on the desktop. Pick another mission above, or restart this one for practice.", "good");
+            missionRun = null;
+          } else {
+            sim.setCaption("<strong>Step done.</strong> Next: " + esc(missionRun.mission.steps[missionRun.step].text) + " — <strong>" + esc(missionRun.mission.steps[missionRun.step].combo) + "</strong>.", "good");
+          }
+        }
+        save();
+      };
+    }
+    function markMissionSteps(){
+      var lis = document.querySelectorAll("#missionSteps li");
+      lis.forEach(function(li, i){
+        li.classList.toggle("done", i < missionRun.step);
+        li.classList.toggle("now", i === missionRun.step);
+      });
+    }
+
+    /* ================= SANDBOX ================= */
+    var sandboxTarget = null;
+    function renderSandbox(){
+      var area = $("sandboxArea");
+      area.innerHTML =
+        (sandboxTarget ? '<div class="unlock-note" style="margin-bottom:12px;"><strong>Try it:</strong> ' + keycapsSm(sandboxTarget.k) + ' — ' + esc(sandboxTarget.a) + '. Perform it on the keyboard below. <button class="btn ghost small" id="sbClear" type="button" style="margin-left:8px;">Clear target</button></div>' : "") +
+        '<div id="sandboxSim"></div>' +
+        '<div class="controls-row"><button class="btn ghost" id="sbReset" type="button">Reset desktop</button></div>';
+      var sim = mountSim($("sandboxSim"));
+      sim.reset();
+      if (sandboxTarget) sim.setCaption("Sandbox target: <strong>" + esc(sandboxTarget.k) + "</strong> — " + esc(sandboxTarget.a) + ".", "");
+      var clearBtn = $("sbClear");
+      if (clearBtn) clearBtn.addEventListener("click", function(){ sandboxTarget = null; renderSandbox(); });
+      $("sbReset").addEventListener("click", function(){ sim.reset(); });
+      sim.onCombo = function(combo, item){
+        notePerformed();
+        if (item){ record(item, true); }
+        if (sandboxTarget && comboMatches(combo, sandboxTarget.k)){
+          sim.setCaption("<strong>Target hit!</strong> " + esc(sandboxTarget.k) + " — " + esc(sandboxTarget.a) + ". Nicely done. Pick another row in the cheat sheet, or keep exploring.", "good");
+          sandboxTarget = null;
+          var note = $("sandboxArea").querySelector(".unlock-note");
+          if (note) note.remove();
+        }
+        save();
+      };
+    }
+
+    /* ================= CHEAT SHEET ================= */
+    function renderSheet(){
+      var q = ($("sheetSearch").value || "").toLowerCase();
+      var cats = [];
+      S.forEach(function(x){ if (cats.indexOf(x.c) < 0) cats.push(x.c); });
+      var html = "", any = false;
+      cats.forEach(function(cat){
+        var rows = S.filter(function(x){
+          return x.c === cat && (!q || x.k.toLowerCase().indexOf(q) >= 0 || x.a.toLowerCase().indexOf(q) >= 0);
+        });
+        if (!rows.length) return;
+        any = true;
+        var mastered = 0;
+        rows.forEach(function(x){ var st = state.itemStats[x.k]; if (st && st.right > 0 && st.right >= st.seen / 2) mastered++; });
+        html += '<div class="sheet-group"><h3>' + esc(cat) + ' <span class="count">' + rows.length + ' bindings</span> <span class="count">· ' + mastered + ' mastered</span></h3><div class="sheet-table">';
+        rows.forEach(function(x){
+          var st = state.itemStats[x.k];
+          var dot = !st ? "" : (st.right > 0 && st.right >= st.seen / 2 ? "mastered" : "seen");
+          var tryable = x.c !== "Media" && !/\//.test(x.k) && x.k !== "Super + 1–9" && x.k !== "Super + Shift + 1–9" && x.k !== "Super + Shift + Alt + 1–9";
+          html += '<div class="sheet-row"><span class="k">' + keycapsSm(x.k) + '</span><span class="a">' + esc(x.a) + '</span>' +
+            (tryable ? '<button class="try-btn" data-try="' + esc(x.k) + '" type="button">Try it</button>' : "") +
+            '<span class="dot ' + dot + '"></span></div>';
+        });
+        html += '</div></div>';
+      });
+      $("sheetBody").innerHTML = any ? html : '<p class="no-results">No shortcuts match that search. Try “workspace”, “browser” or “screenshot”.</p>';
+      var btns = $("sheetBody").querySelectorAll("[data-try]");
+      btns.forEach(function(b){
+        b.addEventListener("click", function(){
+          var item = byKeys(this.getAttribute("data-try"));
+          if (!item) return;
+          sandboxTarget = item;
+          switchView("sandbox");
+        });
+      });
+    }
+
+    /* ================= PROGRESS ================= */
+    function renderProgress(){
+      $("totAnswered").textContent = state.answered;
+      $("totAccuracy").textContent = state.answered ? Math.round((state.correctTotal / state.answered) * 100) + "%" : "—";
+      $("totRounds").textContent = state.roundsDone;
+      $("totCombos").textContent = state.combosNailed;
+      var cats = [];
+      S.forEach(function(x){ if (x.quiz !== false && cats.indexOf(x.c) < 0) cats.push(x.c); });
+      var html = "";
+      cats.forEach(function(cat){
+        var st = state.catStats[cat] || {seen: 0, right: 0};
+        var pc = st.seen ? Math.round((st.right / st.seen) * 100) : 0;
+        html += '<div class="cat-row"><div class="cat-head"><span class="nm">' + esc(cat) + '</span><span class="pc">' + (st.seen ? st.right + " / " + st.seen + " · " + pc + "%" : "not started") + '</span></div><div class="cat-track"><div class="cat-fill" style="width:' + pc + '%"></div></div></div>';
+      });
+      $("catBars").innerHTML = html;
+      renderBadges();
+    }
+    function renderBadges(){
+      var grid = $("badgeGrid");
+      if (!grid) return;
+      var html = "";
+      BADGES.forEach(function(b){
+        var earned = !!state.badges[b.id];
+        html += '<div class="badge' + (earned ? " earned" : "") + '"><svg class="b-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + b.icon + '"/></svg><div class="b-nm">' + esc(b.name) + (earned ? " ✓" : "") + '</div><div class="b-ds">' + esc(b.desc) + '</div></div>';
+      });
+      grid.innerHTML = html;
+    }
+
+    /* ================= VIEW SWITCHING + GLOBAL KEYS ================= */
+    var currentView = "play";
+    function switchView(view){
+      currentView = view;
+      var tabs = document.querySelectorAll(".tab");
+      tabs.forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-view") === view ? "true" : "false"); });
+      ["play","missions","sandbox","learn","progress"].forEach(function(v){
+        $("view-" + v).hidden = v !== view;
+      });
+      unmountSim();
+      if (view === "learn"){ earnBadge("scholar"); renderSheet(); }
+      if (view === "progress") renderProgress();
+      if (view === "missions"){ missionRun = null; renderMissionList(); $("missionArea").innerHTML = ""; }
+      if (view === "sandbox") renderSandbox();
+      if (view === "play" && !round && !lightning) startRound(state.level);
+    }
+    document.querySelectorAll(".tab").forEach(function(t){
+      t.addEventListener("click", function(){ switchView(this.getAttribute("data-view")); });
+    });
+    document.addEventListener("keydown", function(e){
+      var tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!activeSim || activeSim.inputLocked || !activeSim.el.isConnected) return;
+      if (currentView !== "play" && currentView !== "missions" && currentView !== "sandbox") return;
+      if (activeSim.physicalKey(e)) e.preventDefault();
+    });
+    document.addEventListener("keyup", function(e){
+      if (!activeSim) return;
+      activeSim.syncPhysMods(e);
+      if (e.key === "Meta" || e.key === "OS"){ activeSim.physHeld.Super = false; activeSim.updateModStrip(); }
+    });
+    window.addEventListener("blur", function(){
+      if (activeSim){ activeSim.physHeld = {}; activeSim.updateModStrip(); }
+    });
+    $("sheetSearch").addEventListener("input", renderSheet);
+    $("resetProgress").addEventListener("click", function(){
+      state = defaultState();
+      save(); renderStats(); renderLevels(); renderProgress();
+      toast("Progress reset", "Fresh start — Level 1 is ready when you are.");
+      switchView("play");
+    });
+
+    /* ================= INIT ================= */
+    load();
+    renderStats();
+    renderLevels();
+    startRound(state.level);
+  </script>
+  </body>
+</html>
